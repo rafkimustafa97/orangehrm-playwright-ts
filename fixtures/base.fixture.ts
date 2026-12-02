@@ -1,5 +1,6 @@
 import { test as base, expect } from '@playwright/test';
 import { LoginPage } from '../pages/login.page';
+import { ForgotPasswordPage } from '../pages/forgot-password.page';
 import { DashboardPage } from '../pages/dashboard.page';
 
 type CleanupTask = () => Promise<void> | void;
@@ -8,6 +9,7 @@ export type BaseFixtures = {
   testSessionHook: void;
   registerCleanup: (task: CleanupTask) => void;
   loginPage: LoginPage;
+  forgotPasswordPage: ForgotPasswordPage;
   dashboardPage: DashboardPage;
 };
 
@@ -56,6 +58,10 @@ export const test = base.extend<BaseFixtures>({
 
   loginPage: async ({ page }, use) => {
     await use(new LoginPage(page));
+  },
+
+  forgotPasswordPage: async ({ page }, use) => {
+    await use(new ForgotPasswordPage(page));
   },
 
   dashboardPage: async ({ page }, use) => {
