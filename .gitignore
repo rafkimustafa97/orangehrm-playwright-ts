@@ -1,0 +1,21 @@
+# Playwright & Node
+node_modules/
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/playwright/.auth/
+*.log
+
+# Environment & Secret Files
+.env
+.env.*
+!.env.example
+
+# Reports & Allure Outputs
+reports/
+allure-results/
+allure-report/
+
+# Legacy Reference Data (Do NOT commit to public repository)
+resource-data/
