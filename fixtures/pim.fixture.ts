@@ -4,6 +4,7 @@ import { PimListPage } from '../pages/pim/pim-list.page';
 import { PimAddPage } from '../pages/pim/pim-add.page';
 import { PimEditPage } from '../pages/pim/pim-edit.page';
 import { PimApiClient } from '../api/clients/pim.client';
+import { attachStaticAssetCache } from './static-cache.helper';
 import {
   buildUniqueEmployee,
   type EmployeeSeed,
@@ -15,6 +16,7 @@ interface CleanupTarget {
 }
 
 export type PimFixtures = {
+  staticAssetCacheHook: void;
   dashboardPage: DashboardPage;
   pimListPage: PimListPage;
   pimAddPage: PimAddPage;
@@ -25,6 +27,14 @@ export type PimFixtures = {
 };
 
 export const test = base.extend<PimFixtures>({
+  staticAssetCacheHook: [
+    async ({ context }, use) => {
+      await attachStaticAssetCache(context);
+      await use();
+    },
+    { auto: true },
+  ],
+
   dashboardPage: async ({ page }, use) => {
     await use(new DashboardPage(page));
   },

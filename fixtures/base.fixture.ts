@@ -2,6 +2,7 @@ import { test as base, expect } from '@playwright/test';
 import { LoginPage } from '../pages/login.page';
 import { ForgotPasswordPage } from '../pages/forgot-password.page';
 import { DashboardPage } from '../pages/dashboard.page';
+import { attachStaticAssetCache } from './static-cache.helper';
 
 type CleanupTask = () => Promise<void> | void;
 
@@ -16,8 +17,9 @@ export type BaseFixtures = {
 export const test = base.extend<BaseFixtures>({
   testSessionHook: [
     async ({ context }, use) => {
-      // Automatic Setup: Ensure clean browser cookies when starting guest/base tests
+      // Automatic Setup: Ensure clean browser cookies & attach worker static bundle cache
       await context.clearCookies();
+      await attachStaticAssetCache(context);
 
       await use();
 

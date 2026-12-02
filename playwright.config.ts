@@ -9,9 +9,9 @@ export default defineConfig({
   /* Friendly retry & concurrency settings for public OrangeHRM demo server */
   retries: 1,
   workers: 2,
-  timeout: 60_000,
+  timeout: 120_000,
   expect: {
-    timeout: 15_000,
+    timeout: 20_000,
   },
   reporter: [
     ['list'],
@@ -29,8 +29,8 @@ export default defineConfig({
     baseURL: envConfig.baseUrl,
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
-    actionTimeout: 15_000,
-    navigationTimeout: 30_000,
+    actionTimeout: 20_000,
+    navigationTimeout: 90_000,
   },
   projects: [
     {
