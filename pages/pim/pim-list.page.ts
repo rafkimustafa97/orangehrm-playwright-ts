@@ -46,7 +46,7 @@ export class PimListPage {
     this.resetButton = page.getByRole('button', { name: 'Reset' });
 
     this.tableLoader = page.locator('.oxd-table-loader');
-    this.tableContainer = page.locator('.orangehrm-employee-list .oxd-table');
+    this.tableContainer = page.getByRole('table');
     this.tableRows = page.locator('.oxd-table-body .oxd-table-card');
     this.recordsFoundSpan = page
       .locator('.orangehrm-horizontal-padding span.oxd-text')
@@ -62,16 +62,8 @@ export class PimListPage {
     this.closeDeleteModalButton = page.locator('.oxd-dialog-close-button');
 
     this.toastContainer = page.locator('#oxd-toaster_1');
-    this.successToast = page
-      .locator('.oxd-toast--success')
-      .or(page.locator('#oxd-toaster_1').filter({ hasText: /Success/i }));
-    this.infoNoRecordsToast = page
-      .locator('.oxd-toast--info')
-      .or(
-        page
-          .locator('#oxd-toaster_1')
-          .filter({ hasText: /No Records Found/i }),
-      );
+    this.successToast = page.locator('.oxd-toast--success').first();
+    this.infoNoRecordsToast = page.locator('.oxd-toast--info').first();
   }
 
   async goto(): Promise<void> {

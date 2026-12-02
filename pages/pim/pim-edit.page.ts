@@ -44,9 +44,7 @@ export class PimEditPage {
     this.photoFileError = page.locator('.oxd-input-field-error-message');
 
     this.formLoader = page.locator('.oxd-form-loader');
-    this.successToast = page
-      .locator('.oxd-toast--success')
-      .or(page.locator('#oxd-toaster_1').filter({ hasText: /Success/i }));
+    this.successToast = page.locator('.oxd-toast--success').first();
   }
 
   async gotoPersonalDetails(empNumber: number): Promise<void> {

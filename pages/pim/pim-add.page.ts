@@ -62,9 +62,7 @@ export class PimAddPage {
       .locator('.oxd-input-field-error-message');
 
     this.toastContainer = page.locator('#oxd-toaster_1');
-    this.successToast = page
-      .locator('.oxd-toast--success')
-      .or(page.locator('#oxd-toaster_1').filter({ hasText: /Success/i }));
+    this.successToast = page.locator('.oxd-toast--success').first();
   }
 
   async goto(): Promise<void> {
