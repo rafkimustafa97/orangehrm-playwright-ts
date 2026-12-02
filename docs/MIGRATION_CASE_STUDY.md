@@ -56,6 +56,16 @@ Executing the complete **56-test Playwright suite** (covering all **58 legacy bu
 | `tests/e2e/employee-lifecycle.spec.ts` | `Scope Test` (6 Steps) | 1 | `1 / 1` (100%) | `79.2s` | **`79.2s`** | `79.2s` |
 | **FULL REGRESSION TOTAL** | **All 58 TCs + 2 API** | **56** | **`56 / 56` (100%)** | *Parallel (2w)* | **`6.39s` eff.** | **`357.70s` (`5m 57.7s`)** |
 
+#### Test Count Reconciliation (`58 Legacy .tc Files` -> `56 Playwright Tests`)
+
+| Category | Legacy Katalon (`.tc` Files) | Playwright (`test()` Blocks) | Architectural Rationale |
+| :--- | :---: | :---: | :--- |
+| **Modular UI Suites (`OW`, `LW`, `LP`, `TK`, `CK`, `EK`, `HK`)** | `52` | **`52`** | Strict **1-to-1 migration** with dynamic data isolation and real DOM assertions. |
+| **End-to-End Smoke Flow (`Scope Test`)** | `6` *(chained TCs)* | **`1`** *(with 6 `test.step`s)* | Refactored 6 order-dependent TCs into **1 atomic E2E journey** (`employee-lifecycle.spec.ts`), eliminating anti-pattern state coupling and 5 redundant browser logins. |
+| **Internal REST API & Zod Contract Suite** | `0` | **`+2`** *(New)* | Added `pim-employees.spec.ts` to validate HTTP status codes & Zod schemas directly. |
+| **Global Auth Session Setup (`storageState`)** | `0` | **`+1`** *(New)* | Added `auth.setup.ts` to authenticate once and share session state across workers. |
+| **TOTAL** | **58 Legacy TCs** | **56 Automated Tests** | **100% legacy scenario coverage + API contract & session layers** |
+
 ---
 
 ### 2.3 Network Diagnostics: Solving Peak-Hour Uncompressed Bundle Throttling

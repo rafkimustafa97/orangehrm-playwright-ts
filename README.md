@@ -116,6 +116,16 @@ All legacy Indonesian test titles (including original naming typos such as `kara
 | `Scope Test` | E2E Smoke Suite | 6 | `tests/e2e/employee-lifecycle.spec.ts` | Unified into a structured 6-step `test.step` end-to-end journey from fresh login through verified deletion. |
 | `API - PIM 001` | *PIM REST Contract* | *+2* | `tests/api/pim-employees.spec.ts` | Validates HTTP status codes & **Zod** schemas for create, list, and delete endpoints. |
 
+### Test Count Reconciliation: Why 58 Legacy `.tc` Files = 56 Playwright Tests
+
+| Category | Legacy Katalon (`.tc` Files) | Playwright (`test()` Blocks) | Architectural Rationale |
+| :--- | :---: | :---: | :--- |
+| **Modular UI Suites (`OW`, `LW`, `LP`, `TK`, `CK`, `EK`, `HK`)** | `52` | **`52`** | Strict **1-to-1 migration** with dynamic data isolation and real DOM assertions. |
+| **End-to-End Smoke Flow (`Scope Test`)** | `6` *(chained TCs)* | **`1`** *(with 6 `test.step`s)* | Refactored 6 order-dependent TCs into **1 atomic E2E journey** (`employee-lifecycle.spec.ts`), eliminating anti-pattern state coupling and 5 redundant browser logins. |
+| **Internal REST API & Zod Contract Suite** | `0` | **`+2`** *(New)* | Added `pim-employees.spec.ts` to validate HTTP status codes & Zod schemas directly. |
+| **Global Auth Session Setup (`storageState`)** | `0` | **`+1`** *(New)* | Added `auth.setup.ts` to authenticate once and share session state across workers. |
+| **TOTAL** | **58 Legacy TCs** | **56 Automated Tests** | **100% legacy scenario coverage + API contract & session layers** |
+
 ---
 
 ## Quick Start (Local CLI)
