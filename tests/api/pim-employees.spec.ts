@@ -6,9 +6,9 @@ import {
   PimSingleEmployeeResponseSchema,
 } from '../../api/schemas/employee.schema';
 
-test.describe('OrangeHRM Internal PIM API Contract & Seeder Verification', () => {
+test.describe('API - PIM 001: Internal PIM Employees REST Contract', () => {
   test(
-    'should list, create, and delete an employee with valid Zod schemas @smoke',
+    'API 001 - Should create, list, and delete an employee with valid status codes and Zod schemas @smoke',
     async ({ pimApiClient, trackEmployeeForCleanup }) => {
       const candidate = buildUniqueEmployee();
 
@@ -77,7 +77,7 @@ test.describe('OrangeHRM Internal PIM API Contract & Seeder Verification', () =>
   );
 
   test(
-    'should seed employee via fixture helper and resolve unique empNumber',
+    'API 002 - Should seed an isolated employee via fixture helper and resolve unique empNumber',
     async ({ seedEmployee, pimApiClient }) => {
       const seeded = await seedEmployee();
 

@@ -5,9 +5,9 @@ import {
   UPLOAD_ASSETS,
 } from '../../../data/employee.factory';
 
-test.describe('TC - TK 004: Tambah Data Karyawan (Add Employee)', () => {
+test.describe('TC - TK 004: Add Employee Journey (PIM)', () => {
   test(
-    'TC 001 - Membuka fitur PIM dari menu navigasi @smoke',
+    'TC 001 - Should navigate to PIM Employee List from sidebar menu @smoke',
     async ({ dashboardPage, pimListPage, page }) => {
       await page.goto('/web/index.php/dashboard/index');
       await expect(dashboardPage.headerTitle).toHaveText('Dashboard');
@@ -21,8 +21,14 @@ test.describe('TC - TK 004: Tambah Data Karyawan (Add Employee)', () => {
   );
 
   test(
-    'TC 002 - Buat data karyawan baru dengan data valid @smoke',
-    async ({ pimListPage, pimAddPage, pimEditPage, trackEmployeeForCleanup, page }) => {
+    'TC 002 - Should create a new employee with valid details @smoke',
+    async ({
+      pimListPage,
+      pimAddPage,
+      pimEditPage,
+      trackEmployeeForCleanup,
+      page,
+    }) => {
       const employee = buildUniqueEmployee();
       trackEmployeeForCleanup({ employeeId: employee.employeeId });
 
@@ -45,7 +51,7 @@ test.describe('TC - TK 004: Tambah Data Karyawan (Add Employee)', () => {
   );
 
   test(
-    'TC 003 - Validasi muncul ketika First Name karyawan kosong',
+    'TC 003 - Should display Required validation error when First Name is empty',
     async ({ pimAddPage }) => {
       const employee = buildUniqueEmployee();
 
@@ -63,7 +69,7 @@ test.describe('TC - TK 004: Tambah Data Karyawan (Add Employee)', () => {
   );
 
   test(
-    'TC 005 - Berhasil menyimpan karyawan ketika Middle Name kosong (opsional)',
+    'TC 005 - Should create employee successfully when optional Middle Name is empty',
     async ({ pimAddPage, pimEditPage, trackEmployeeForCleanup, page }) => {
       const employee = buildUniqueEmployee({ middleName: '' });
       trackEmployeeForCleanup({ employeeId: employee.employeeId });
@@ -84,7 +90,7 @@ test.describe('TC - TK 004: Tambah Data Karyawan (Add Employee)', () => {
   );
 
   test(
-    'TC 006 - Validasi muncul ketika Last Name karyawan kosong',
+    'TC 006 - Should display Required validation error when Last Name is empty',
     async ({ pimAddPage }) => {
       const employee = buildUniqueEmployee();
 
@@ -102,7 +108,7 @@ test.describe('TC - TK 004: Tambah Data Karyawan (Add Employee)', () => {
   );
 
   test(
-    'TC 007 - Validasi muncul ketika Employee ID karyawan duplikat',
+    'TC 007 - Should display validation error when Employee ID already exists',
     async ({ seedEmployee, pimAddPage }) => {
       const existingEmployee = await seedEmployee();
       const duplicateCandidate = buildUniqueEmployee({
@@ -125,7 +131,7 @@ test.describe('TC - TK 004: Tambah Data Karyawan (Add Employee)', () => {
   );
 
   test(
-    'TC 008 - Berhasil menyimpan karyawan dengan Employee ID tepat 10 karakter',
+    'TC 008 - Should create employee successfully with a 10-character Employee ID',
     async ({ pimAddPage, pimEditPage, trackEmployeeForCleanup, page }) => {
       const tenCharId = generateUniqueEmployeeId(10);
       const employee = buildUniqueEmployee({ employeeId: tenCharId });
@@ -152,7 +158,7 @@ test.describe('TC - TK 004: Tambah Data Karyawan (Add Employee)', () => {
   );
 
   test(
-    'TC 009 - Validasi muncul ketika Employee ID lebih dari 10 karakter',
+    'TC 009 - Should display validation error when Employee ID exceeds 10 characters',
     async ({ pimAddPage }) => {
       const twelveCharId = generateUniqueEmployeeId(12);
       const employee = buildUniqueEmployee();
@@ -172,7 +178,7 @@ test.describe('TC - TK 004: Tambah Data Karyawan (Add Employee)', () => {
   );
 
   test(
-    'TC 010 - Berhasil tambah karyawan dengan foto profil PNG valid',
+    'TC 010 - Should create employee successfully with a valid PNG profile photo',
     async ({ pimAddPage, pimEditPage, trackEmployeeForCleanup, page }) => {
       const employee = buildUniqueEmployee();
       trackEmployeeForCleanup({ employeeId: employee.employeeId });
@@ -194,7 +200,7 @@ test.describe('TC - TK 004: Tambah Data Karyawan (Add Employee)', () => {
   );
 
   test(
-    'TC 011 - Validasi penolakan saat upload foto karyawan dengan file dokumen (.docx)',
+    'TC 011 - Should reject profile photo upload when selecting a document file (.docx)',
     async ({ pimAddPage }) => {
       const employee = buildUniqueEmployee();
 
@@ -214,7 +220,7 @@ test.describe('TC - TK 004: Tambah Data Karyawan (Add Employee)', () => {
   );
 
   test(
-    'TC 012 - Tombol Cancel pada form tambah karyawan mengembalikan ke daftar PIM',
+    'TC 012 - Should return to Employee List when clicking Cancel on Add Employee form',
     async ({ pimListPage, pimAddPage, page }) => {
       await pimListPage.goto();
       await pimListPage.clickAddEmployee();

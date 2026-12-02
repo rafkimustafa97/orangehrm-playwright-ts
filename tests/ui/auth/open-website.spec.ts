@@ -3,7 +3,7 @@ import { envConfig } from '../../../config/env.config';
 
 test.describe('TC - OW 001: Open Website Journey', () => {
   test(
-    'TC 001 - Link website benar menampilkan halaman Login OrangeHRM @smoke',
+    'TC 001 - Should display OrangeHRM Login page when navigating to valid URL @smoke',
     async ({ loginPage, page }) => {
       await loginPage.gotoRoot();
 
@@ -15,7 +15,7 @@ test.describe('TC - OW 001: Open Website Journey', () => {
   );
 
   test(
-    'TC 002 - Link website salah tidak menampilkan halaman Login OrangeHRM',
+    'TC 002 - Should not display OrangeHRM Login page when navigating to an unrelated URL',
     async ({ loginPage, page }) => {
       await loginPage.gotoExternalUrl('https://example.com');
 

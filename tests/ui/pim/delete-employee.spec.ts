@@ -1,8 +1,8 @@
 import { test, expect } from '../../../fixtures/pim.fixture';
 
-test.describe('TC - HK 007: Hapus Data Karyawan (Delete Employee)', () => {
+test.describe('TC - HK 007: Delete Employee Journey (PIM)', () => {
   test(
-    'TC 001 - Muncul modal konfirmasi sebelum hapus karyawan',
+    'TC 001 - Should display confirmation dialog when clicking Delete on an employee row',
     async ({ seedEmployee, pimListPage }) => {
       const seeded = await seedEmployee();
 
@@ -19,7 +19,7 @@ test.describe('TC - HK 007: Hapus Data Karyawan (Delete Employee)', () => {
   );
 
   test(
-    'TC 002 - Tekan ikon X menutup modal konfirmasi dan data karyawan tetap ada',
+    'TC 002 - Should close confirmation dialog and retain employee when clicking the X icon',
     async ({ seedEmployee, pimListPage }) => {
       const seeded = await seedEmployee();
 
@@ -36,7 +36,7 @@ test.describe('TC - HK 007: Hapus Data Karyawan (Delete Employee)', () => {
   );
 
   test(
-    'TC 003 - Tekan tombol No, Cancel membatalkan hapus data karyawan',
+    'TC 003 - Should cancel deletion and retain employee when clicking No, Cancel button',
     async ({ seedEmployee, pimListPage }) => {
       const seeded = await seedEmployee();
 
@@ -53,7 +53,7 @@ test.describe('TC - HK 007: Hapus Data Karyawan (Delete Employee)', () => {
   );
 
   test(
-    'TC 004 - Tekan tombol Yes, Delete berhasil menghapus data karyawan @smoke',
+    'TC 004 - Should delete employee record permanently when clicking Yes, Delete button @smoke',
     async ({ seedEmployee, pimListPage }) => {
       const seeded = await seedEmployee();
 
@@ -70,7 +70,7 @@ test.describe('TC - HK 007: Hapus Data Karyawan (Delete Employee)', () => {
   );
 
   test(
-    'TC 005 - Validasi pencarian ulang data karyawan yang sudah dihapus menampilkan No Records Found',
+    'TC 005 - Should display No Records Found when re-searching a deleted Employee ID',
     async ({ seedEmployee, pimListPage }) => {
       const seeded = await seedEmployee();
 

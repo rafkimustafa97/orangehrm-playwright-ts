@@ -1,8 +1,8 @@
 import { test, expect } from '../../../fixtures/pim.fixture';
 
-test.describe('TC - CK 005: Cari Data Karyawan (Search Employee)', () => {
+test.describe('TC - CK 005: Search Employee Journey (PIM)', () => {
   test(
-    'TC 001 - Cari default list karyawan saat Employee Name dan Employee ID kosong',
+    'TC 001 - Should display default employee list when searching with empty Employee Name and Employee ID',
     async ({ pimListPage }) => {
       await pimListPage.goto();
       await pimListPage.searchByCriteria({
@@ -11,12 +11,14 @@ test.describe('TC - CK 005: Cari Data Karyawan (Search Employee)', () => {
       });
 
       await expect(pimListPage.tableContainer).toBeVisible();
-      await expect(pimListPage.recordsFoundSpan).toContainText(/Record(s)? Found/i);
+      await expect(pimListPage.recordsFoundSpan).toContainText(
+        /Record(s)? Found/i,
+      );
     },
   );
 
   test(
-    'TC 002 - Cari nama karyawan terdaftar dengan Employee Name valid @smoke',
+    'TC 002 - Should find registered employee when searching by valid Employee Name @smoke',
     async ({ seedEmployee, pimListPage }) => {
       const seeded = await seedEmployee();
       const fullQuery = `${seeded.firstName} ${seeded.middleName}`;
@@ -32,18 +34,22 @@ test.describe('TC - CK 005: Cari Data Karyawan (Search Employee)', () => {
   );
 
   test(
-    'TC 003 - Cari nama karyawan tidak terdaftar (Employee Name invalid) menampilkan No Records Found',
+    'TC 003 - Should display No Records Found when searching by unregistered Employee Name',
     async ({ pimListPage }) => {
       await pimListPage.goto();
-      await pimListPage.searchByCriteria({ employeeName: 'zz99_nonexistent_x1' });
+      await pimListPage.searchByCriteria({
+        employeeName: 'zz99_nonexistent_x1',
+      });
 
-      await expect(pimListPage.recordsFoundSpan).toContainText('No Records Found');
+      await expect(pimListPage.recordsFoundSpan).toContainText(
+        'No Records Found',
+      );
       await expect(pimListPage.tableRows).toHaveCount(0);
     },
   );
 
   test(
-    'TC 004 - Cari dengan Employee Name valid tetapi Employee ID invalid menampilkan No Records Found',
+    'TC 004 - Should display No Records Found when Employee Name is valid but Employee ID is invalid',
     async ({ seedEmployee, pimListPage }) => {
       const seeded = await seedEmployee();
 
@@ -53,13 +59,15 @@ test.describe('TC - CK 005: Cari Data Karyawan (Search Employee)', () => {
         employeeId: '99990001',
       });
 
-      await expect(pimListPage.recordsFoundSpan).toContainText('No Records Found');
+      await expect(pimListPage.recordsFoundSpan).toContainText(
+        'No Records Found',
+      );
       await expect(pimListPage.tableRows).toHaveCount(0);
     },
   );
 
   test(
-    'TC 005 - Cari dengan Employee Name invalid tetapi Employee ID valid menampilkan No Records Found',
+    'TC 005 - Should display No Records Found when Employee Name is invalid but Employee ID is valid',
     async ({ seedEmployee, pimListPage }) => {
       const seeded = await seedEmployee();
 
@@ -69,13 +77,15 @@ test.describe('TC - CK 005: Cari Data Karyawan (Search Employee)', () => {
         employeeId: seeded.employeeId,
       });
 
-      await expect(pimListPage.recordsFoundSpan).toContainText('No Records Found');
+      await expect(pimListPage.recordsFoundSpan).toContainText(
+        'No Records Found',
+      );
       await expect(pimListPage.tableRows).toHaveCount(0);
     },
   );
 
   test(
-    'TC 006 - Cari dengan Employee Name valid dan Employee ID valid menampilkan karyawan terkait',
+    'TC 006 - Should return matching employee when both Employee Name and Employee ID are valid',
     async ({ seedEmployee, pimListPage }) => {
       const seeded = await seedEmployee();
 
@@ -93,7 +103,7 @@ test.describe('TC - CK 005: Cari Data Karyawan (Search Employee)', () => {
   );
 
   test(
-    'TC 007 - Cari karyawan berdasarkan Employee ID valid @smoke',
+    'TC 007 - Should find registered employee when searching by valid Employee ID @smoke',
     async ({ seedEmployee, pimListPage }) => {
       const seeded = await seedEmployee();
 
@@ -110,22 +120,24 @@ test.describe('TC - CK 005: Cari Data Karyawan (Search Employee)', () => {
   );
 
   test(
-    'TC 008 - Cari karyawan berdasarkan Employee ID invalid menampilkan No Records Found',
+    'TC 008 - Should display No Records Found when searching by invalid Employee ID',
     async ({ pimListPage }) => {
       await pimListPage.goto();
       await pimListPage.searchByCriteria({
         employeeId: '99990008',
       });
 
-      await expect(pimListPage.recordsFoundSpan).toContainText('No Records Found');
+      await expect(pimListPage.recordsFoundSpan).toContainText(
+        'No Records Found',
+      );
       await expect(pimListPage.tableRows).toHaveCount(0);
     },
   );
 
   test(
-    'TC 009 - Cari dengan Employee Name invalid dan Employee ID invalid menampilkan No Records Found',
+    'TC 009 - Should display No Records Found when both Employee Name and Employee ID are invalid',
     async ({ pimListPage }) => {
-      // Fixes legacy bug where Katalon typed invalid username into inputEmployeeid twice
+      // Fixes legacy Katalon bug where invalid name was accidentally typed into Employee ID input twice
       await pimListPage.goto();
       await pimListPage.searchByCriteria({
         employeeName: 'zz99_nonexistent_x9',
@@ -136,13 +148,15 @@ test.describe('TC - CK 005: Cari Data Karyawan (Search Employee)', () => {
         'zz99_nonexistent_x9',
       );
       await expect(pimListPage.employeeIdInput).toHaveValue('99990009');
-      await expect(pimListPage.recordsFoundSpan).toContainText('No Records Found');
+      await expect(pimListPage.recordsFoundSpan).toContainText(
+        'No Records Found',
+      );
       await expect(pimListPage.tableRows).toHaveCount(0);
     },
   );
 
   test(
-    'TC 010 - Cari nama karyawan menggunakan 3 huruf awal',
+    'TC 010 - Should return matching records when searching Employee Name with a 3-character prefix',
     async ({ seedEmployee, pimListPage }) => {
       const seeded = await seedEmployee();
       const threeChars = seeded.firstName.slice(0, 3);
@@ -151,12 +165,14 @@ test.describe('TC - CK 005: Cari Data Karyawan (Search Employee)', () => {
       await pimListPage.searchByCriteria({ employeeName: threeChars });
 
       await expect(pimListPage.tableContainer).toBeVisible();
-      await expect(pimListPage.recordsFoundSpan).toContainText(/Record(s)? Found/i);
+      await expect(pimListPage.recordsFoundSpan).toContainText(
+        /Record(s)? Found/i,
+      );
     },
   );
 
   test(
-    'TC 011 - Cari nama karyawan berdasarkan First Name unik',
+    'TC 011 - Should find employee when searching by unique First Name',
     async ({ seedEmployee, pimListPage }) => {
       const seeded = await seedEmployee();
 
@@ -171,7 +187,7 @@ test.describe('TC - CK 005: Cari Data Karyawan (Search Employee)', () => {
   );
 
   test(
-    'TC 012 - Cari nama karyawan berdasarkan Middle Name unik',
+    'TC 012 - Should find employee when searching by unique Middle Name',
     async ({ seedEmployee, pimListPage }) => {
       const seeded = await seedEmployee();
 
@@ -186,7 +202,7 @@ test.describe('TC - CK 005: Cari Data Karyawan (Search Employee)', () => {
   );
 
   test(
-    'TC 013 - Cari nama karyawan berdasarkan Last Name unik',
+    'TC 013 - Should find employee when searching by unique Last Name',
     async ({ seedEmployee, pimListPage }) => {
       const seeded = await seedEmployee();
 
@@ -201,7 +217,7 @@ test.describe('TC - CK 005: Cari Data Karyawan (Search Employee)', () => {
   );
 
   test(
-    'TC 014 - Autocomplete nama karyawan muncul saat Employee Name menerima input valid',
+    'TC 014 - Should display matching employee suggestion in Employee Name autocomplete dropdown',
     async ({ seedEmployee, pimListPage }) => {
       const seeded = await seedEmployee();
 
@@ -216,7 +232,7 @@ test.describe('TC - CK 005: Cari Data Karyawan (Search Employee)', () => {
   );
 
   test(
-    'TC 015 - Autocomplete Employee Name menampilkan pesan No Records Found untuk input invalid',
+    'TC 015 - Should display No Records Found inside Employee Name autocomplete dropdown for unmatched query',
     async ({ pimListPage }) => {
       await pimListPage.goto();
       await pimListPage.typeEmployeeNameForAutocomplete('zz99_no_match_99');
@@ -229,7 +245,7 @@ test.describe('TC - CK 005: Cari Data Karyawan (Search Employee)', () => {
   );
 
   test(
-    'TC 016 - Tombol Reset menghapus nilai pada input Employee Name',
+    'TC 016 - Should clear Employee Name input value when clicking Reset button',
     async ({ pimListPage }) => {
       await pimListPage.goto();
       await pimListPage.fillEmployeeName('Rafki Mustafa');
@@ -242,7 +258,7 @@ test.describe('TC - CK 005: Cari Data Karyawan (Search Employee)', () => {
   );
 
   test(
-    'TC 017 - Tombol Reset menghapus nilai pada input Employee ID',
+    'TC 017 - Should clear Employee ID input value when clicking Reset button',
     async ({ pimListPage }) => {
       await pimListPage.goto();
       await pimListPage.fillEmployeeId('060997');
@@ -255,7 +271,7 @@ test.describe('TC - CK 005: Cari Data Karyawan (Search Employee)', () => {
   );
 
   test(
-    'TC 018 - Tombol Reset menghapus nilai pada input Employee Name dan Employee ID sekaligus',
+    'TC 018 - Should clear both Employee Name and Employee ID input values when clicking Reset button',
     async ({ pimListPage }) => {
       await pimListPage.goto();
       await pimListPage.fillEmployeeName('Rafki Mustafa');
@@ -271,7 +287,7 @@ test.describe('TC - CK 005: Cari Data Karyawan (Search Employee)', () => {
   );
 
   test(
-    'TC 019 - Tombol Reset melakukan muat ulang (reload) daftar karyawan penuh setelah pencarian kosong',
+    'TC 019 - Should reload full employee list after clicking Reset from an empty search result',
     async ({ seedEmployee, pimListPage }) => {
       await seedEmployee();
 
@@ -283,7 +299,9 @@ test.describe('TC - CK 005: Cari Data Karyawan (Search Employee)', () => {
 
       await expect(pimListPage.employeeIdInput).toHaveValue('');
       await expect(pimListPage.tableContainer).toBeVisible();
-      await expect(pimListPage.recordsFoundSpan).toContainText(/Record(s)? Found/i);
+      await expect(pimListPage.recordsFoundSpan).toContainText(
+        /Record(s)? Found/i,
+      );
     },
   );
 });

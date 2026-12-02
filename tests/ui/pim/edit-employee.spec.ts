@@ -4,9 +4,9 @@ import {
   UPLOAD_ASSETS,
 } from '../../../data/employee.factory';
 
-test.describe('TC - EK 006: Edit Data Karyawan (Edit Employee)', () => {
+test.describe('TC - EK 006: Edit Employee Journey (PIM)', () => {
   test(
-    'TC 001 - Mengubah First Name karyawan yang terdaftar @smoke',
+    'TC 001 - Should update First Name of an existing employee @smoke',
     async ({ seedEmployee, pimListPage, pimEditPage }) => {
       const seeded = await seedEmployee();
       const updatedFirstName = `KafiEdit${seeded.employeeId.slice(-3)}`;
@@ -26,7 +26,7 @@ test.describe('TC - EK 006: Edit Data Karyawan (Edit Employee)', () => {
   );
 
   test(
-    'TC 002 - Mengubah Middle Name karyawan yang terdaftar',
+    'TC 002 - Should update Middle Name of an existing employee',
     async ({ seedEmployee, pimListPage, pimEditPage }) => {
       const seeded = await seedEmployee();
       const updatedMiddleName = `Abdullah${seeded.employeeId.slice(-3)}`;
@@ -44,7 +44,7 @@ test.describe('TC - EK 006: Edit Data Karyawan (Edit Employee)', () => {
   );
 
   test(
-    'TC 003 - Mengubah Last Name karyawan yang terdaftar',
+    'TC 003 - Should update Last Name of an existing employee',
     async ({ seedEmployee, pimListPage, pimEditPage }) => {
       const seeded = await seedEmployee();
       const updatedLastName = `MustafaEdit${seeded.employeeId.slice(-3)}`;
@@ -62,7 +62,7 @@ test.describe('TC - EK 006: Edit Data Karyawan (Edit Employee)', () => {
   );
 
   test(
-    'TC 004 - Mengubah Employee ID karyawan yang terdaftar',
+    'TC 004 - Should update Employee ID of an existing employee',
     async ({
       seedEmployee,
       trackEmployeeForCleanup,
@@ -89,7 +89,7 @@ test.describe('TC - EK 006: Edit Data Karyawan (Edit Employee)', () => {
   );
 
   test(
-    'TC 005 - Mengubah Foto Profil karyawan menggunakan file PNG valid',
+    'TC 005 - Should update employee profile picture using a valid PNG file',
     async ({ seedEmployee, pimListPage, pimEditPage }) => {
       const seeded = await seedEmployee();
 
@@ -109,7 +109,7 @@ test.describe('TC - EK 006: Edit Data Karyawan (Edit Employee)', () => {
   );
 
   test(
-    'TC 006 - Validasi penolakan saat mengubah Foto Profil karyawan dengan file dokumen (.docx)',
+    'TC 006 - Should reject profile picture update when uploading a document file (.docx)',
     async ({ seedEmployee, pimListPage, pimEditPage }) => {
       const seeded = await seedEmployee();
 

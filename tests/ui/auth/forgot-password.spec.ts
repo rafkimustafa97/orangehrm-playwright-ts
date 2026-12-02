@@ -7,7 +7,7 @@ test.describe('TC - LP 003: Forgot Password Journey', () => {
   });
 
   test(
-    'TC 001 - Klik Forgot your password dan kirim permintaan reset password @smoke',
+    'TC 001 - Should submit password reset request and display confirmation message @smoke',
     async ({ loginPage, forgotPasswordPage, page }) => {
       await loginPage.clickForgotPassword();
 
@@ -23,7 +23,7 @@ test.describe('TC - LP 003: Forgot Password Journey', () => {
   );
 
   test(
-    'TC 002 - Tombol Cancel pada lupa password mengembalikan ke halaman Login',
+    'TC 002 - Should return to Login page when clicking Cancel on Reset Password form',
     async ({ loginPage, forgotPasswordPage, page }) => {
       await loginPage.clickForgotPassword();
 

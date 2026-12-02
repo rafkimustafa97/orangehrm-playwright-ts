@@ -8,7 +8,7 @@ test.describe('TC - LW 002: Login Website Journey', () => {
   });
 
   test(
-    'TC 001 - Login berhasil dengan kredensial valid @smoke',
+    'TC 001 - Should log in successfully with valid Admin credentials @smoke',
     async ({ loginPage, dashboardPage, page }) => {
       await loginPage.login(envConfig.testUser, envConfig.testPassword);
 
@@ -18,7 +18,7 @@ test.describe('TC - LW 002: Login Website Journey', () => {
   );
 
   test(
-    'TC 002 - Login gagal ketika username salah',
+    'TC 002 - Should reject login and display alert when username is invalid',
     async ({ loginPage, page }) => {
       await loginPage.login('adm_invalid', envConfig.testPassword);
 
@@ -31,7 +31,7 @@ test.describe('TC - LW 002: Login Website Journey', () => {
   );
 
   test(
-    'TC 003 - Login gagal ketika password salah',
+    'TC 003 - Should reject login and display alert when password is invalid',
     async ({ loginPage, page }) => {
       await loginPage.login(envConfig.testUser, 'wrong_password_123');
 
@@ -44,7 +44,7 @@ test.describe('TC - LW 002: Login Website Journey', () => {
   );
 
   test(
-    'TC 004 - Validasi muncul ketika username kosong',
+    'TC 004 - Should display Required validation error when username is empty',
     async ({ loginPage, page }) => {
       await loginPage.login('', envConfig.testPassword);
 
@@ -54,7 +54,7 @@ test.describe('TC - LW 002: Login Website Journey', () => {
   );
 
   test(
-    'TC 005 - Validasi muncul ketika password kosong',
+    'TC 005 - Should display Required validation error when password is empty',
     async ({ loginPage, page }) => {
       await loginPage.login(envConfig.testUser, '');
 
@@ -64,7 +64,7 @@ test.describe('TC - LW 002: Login Website Journey', () => {
   );
 
   test(
-    'TC 006 - Validasi muncul ketika username dan password kosong',
+    'TC 006 - Should display Required validation errors when both username and password are empty',
     async ({ loginPage, page }) => {
       await loginPage.login('', '');
 
@@ -75,7 +75,7 @@ test.describe('TC - LW 002: Login Website Journey', () => {
   );
 
   test(
-    'TC 007 - Tetap di halaman login ketika tidak klik tombol login',
+    'TC 007 - Should remain on Login page when Login button is not clicked',
     async ({ loginPage, dashboardPage, page }) => {
       await loginPage.fillCredentials('', '');
 
