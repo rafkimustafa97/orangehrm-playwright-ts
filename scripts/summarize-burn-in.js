@@ -63,24 +63,52 @@ function main() {
       skipped: Number(cols[7]),
       durationSec: parseFloat(cols[8].replace('s', '')),
       status: cols[9].replace(/\*/g, ''),
+      failureCategory: cols[10] || 'None',
     };
   });
 
   const totalRuns = runs.length;
-  const passedSuites = runs.filter((r) => r.status === 'PASS').length;
-  const totalTests = runs.reduce((acc, r) => acc + r.total, 0);
-  const totalFirstTry = runs.reduce((acc, r) => acc + r.passedFirstTry, 0);
-  const totalFlaky = runs.reduce((acc, r) => acc + r.flaky, 0);
-  const totalFailed = runs.reduce((acc, r) => acc + r.failed, 0);
+  const passedSuitesAll = runs.filter((r) => r.status === 'PASS').length;
+  const reachableRuns = runs.filter(
+    (r) => r.failureCategory !== 'SUT Unreachable',
+  );
+  const passedSuitesReachable = reachableRuns.filter(
+    (r) => r.status === 'PASS',
+  ).length;
+  const sutUnreachableCount = totalRuns - reachableRuns.length;
+  const runnerErrorCount = runs.filter((r) =>
+    r.failureCategory.startsWith('Runner Error'),
+  ).length;
+  const testFailureCount = runs.filter(
+    (r) => r.failureCategory === 'Test Failure',
+  ).length;
 
-  const durations = runs.map((r) => r.durationSec);
+  const totalTests = reachableRuns.reduce((acc, r) => acc + r.total, 0);
+  const totalFirstTry = reachableRuns.reduce(
+    (acc, r) => acc + r.passedFirstTry,
+    0,
+  );
+  const totalFlaky = reachableRuns.reduce((acc, r) => acc + r.flaky, 0);
+  const totalFailed = reachableRuns.reduce((acc, r) => acc + r.failed, 0);
+
+  const validDurations = reachableRuns
+    .filter((r) => r.total > 0)
+    .map((r) => r.durationSec);
   const meanDuration =
-    durations.reduce((acc, d) => acc + d, 0) / durations.length;
-  const minDuration = Math.min(...durations);
-  const maxDuration = Math.max(...durations);
-  const medDuration = median(durations);
+    validDurations.length > 0
+      ? validDurations.reduce((acc, d) => acc + d, 0) / validDurations.length
+      : 0;
+  const minDuration =
+    validDurations.length > 0 ? Math.min(...validDurations) : 0;
+  const maxDuration =
+    validDurations.length > 0 ? Math.max(...validDurations) : 0;
+  const medDuration = median(validDurations);
 
-  const suitePassRate = ((passedSuites / totalRuns) * 100).toFixed(2);
+  const overallPassRate = ((passedSuitesAll / totalRuns) * 100).toFixed(2);
+  const reachablePassRate =
+    reachableRuns.length > 0
+      ? ((passedSuitesReachable / reachableRuns.length) * 100).toFixed(2)
+      : '0.00';
   const firstTryRate =
     totalTests > 0 ? ((totalFirstTry / totalTests) * 100).toFixed(2) : '0.00';
   const flakyRate =
@@ -91,12 +119,14 @@ function main() {
     '',
     '| Reliability Metric | Recorded Value |',
     '| :--- | :--- |',
-    `| **Consecutive Cloud CI Runs** | \`${totalRuns}\` (\`ubuntu-latest\`) |`,
-    `| **Total Test Case Executions** | \`${totalTests}\` |`,
-    `| **Suite-Level Pass Rate** | **\`${suitePassRate}%\`** (\`${passedSuites} / ${totalRuns}\` green builds) |`,
-    `| **First-Attempt Test Stability** | **\`${firstTryRate}%\`** (\`${totalFirstTry} / ${totalTests}\` passed without retry) |`,
-    `| **Flaky Recovery Rate (Retry #1)** | \`${flakyRate}%\` (\`${totalFlaky}\` tests) |`,
-    `| **Hard Failures** | \`${totalFailed}\` |`,
+    `| **Total Scheduled / Dispatched CI Runs** | \`${totalRuns}\` (\`ubuntu-latest\`) |`,
+    `| **Overall Suite Pass Rate (All Runs)** | **\`${overallPassRate}%\`** (\`${passedSuitesAll} / ${totalRuns}\` green builds) |`,
+    `| **Suite Pass Rate (When SUT Reachable)** | **\`${reachablePassRate}%\`** (\`${passedSuitesReachable} / ${reachableRuns.length}\` reachable builds) |`,
+    `| **Total Test Entries Executed (Reachable)** | \`${totalTests}\` |`,
+    `| **First-Attempt Test Stability** | **\`${firstTryRate}%\`** (\`${totalFirstTry} / ${totalTests}\` passed on attempt #1) |`,
+    `| **Flaky Recovery Rate (Retry #1)** | \`${flakyRate}%\` (\`${totalFlaky}\` entries) |`,
+    `| **Hard Test Failures** | \`${totalFailed}\` entries (\`${testFailureCount}\` runs) |`,
+    `| **Infrastructure / SUT Outages** | \`${sutUnreachableCount}\` SUT Unreachable, \`${runnerErrorCount}\` Runner Error |`,
     `| **Wall-Clock Duration (Mean / Median)** | **\`${meanDuration.toFixed(1)}s\`** / \`${medDuration.toFixed(1)}s\` |`,
     `| **Wall-Clock Duration (Min – Max)** | \`${minDuration.toFixed(1)}s – ${maxDuration.toFixed(1)}s\` |`,
   ].join('\n');

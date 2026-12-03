@@ -48,7 +48,18 @@ jobs:
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
 
+      - name: Pre-flight check OrangeHRM availability
+        run: |
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" --retry 2 --retry-delay 5 --max-time 20 "${BASE_URL}/web/index.php/auth/login" || echo "000")
+          echo "Pre-flight HTTP status: ${STATUS}"
+          if [ "${STATUS}" -ge 200 ] && [ "${STATUS}" -lt 400 ]; then
+            echo "SUT_REACHABLE=true" >> "$GITHUB_ENV"
+          else
+            echo "SUT_REACHABLE=false" >> "$GITHUB_ENV"
+          fi
+
       - name: Run @smoke suite
+        if: env.SUT_REACHABLE == 'true'
         run: npm run test:smoke
 
       - name: Publish CI step summary
@@ -63,9 +74,18 @@ jobs:
           path: reports/
           retention-days: 14
 
+      - name: Fail job if SUT was unreachable
+        if: env.SUT_REACHABLE == 'false'
+        run: |
+          echo "::error::Target SUT (${BASE_URL}) was unreachable during pre-flight check."
+          exit 1
+
   regression:
-    name: Daily Full Regression (56 Standardized Tests)
+    name: Daily Full Regression (55 Automated Tests + 1 Auth Setup)
     if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.suite == 'regression')
+    concurrency:
+      group: regression-log
+      cancel-in-progress: false
     permissions:
       contents: write
     timeout-minutes: 45
@@ -88,7 +108,18 @@ jobs:
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
 
+      - name: Pre-flight check OrangeHRM availability
+        run: |
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" --retry 2 --retry-delay 5 --max-time 20 "${BASE_URL}/web/index.php/auth/login" || echo "000")
+          echo "Pre-flight HTTP status: ${STATUS}"
+          if [ "${STATUS}" -ge 200 ] && [ "${STATUS}" -lt 400 ]; then
+            echo "SUT_REACHABLE=true" >> "$GITHUB_ENV"
+          else
+            echo "SUT_REACHABLE=false" >> "$GITHUB_ENV"
+          fi
+
       - name: Run full regression suite
+        if: env.SUT_REACHABLE == 'true'
         run: npm test
 
       - name: Record CI metrics & append to reliability log
@@ -114,3 +145,9 @@ jobs:
           name: playwright-regression-reports-${{ github.run_number }}
           path: reports/
           retention-days: 14
+
+      - name: Fail job if SUT was unreachable
+        if: env.SUT_REACHABLE == 'false'
+        run: |
+          echo "::error::Target SUT (${BASE_URL}) was unreachable during pre-flight check."
+          exit 1
