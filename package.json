@@ -1,7 +1,7 @@
 {
   "name": "orangehrm-playwright-ts",
   "version": "1.0.0",
-  "description": "Enterprise OrangeHRM E2E & API Test Automation Framework in Playwright TypeScript (8-Area Architecture + Allure + Docker + Jenkins)",
+  "description": "Structured OrangeHRM UI, API, and E2E Test Automation Framework in Playwright TypeScript (8-Area Architecture + Allure + Docker + Jenkins)",
   "main": "index.js",
   "scripts": {
     "test": "playwright test",

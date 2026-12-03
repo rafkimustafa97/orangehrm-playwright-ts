@@ -2,7 +2,7 @@
 
 ## 1. Executive Summary
 
-This case study documents the end-to-end re-architecture of an enterprise UI automation project targeting **OrangeHRM Open Source Demo (`v5.x`)**—migrating **58 legacy Katalon Studio (`v10.0.1` / Groovy / Selenium `4.22.0`)** test cases into a strictly layered **8-Area Playwright TypeScript (`v1.65.2`)** automation framework integrated with **Zod** API contract validation, **Docker**, **Jenkins Declarative Pipeline**, **GitHub Actions**, and **Allure Report**.
+This case study documents the re-architecture of a UI automation project targeting **OrangeHRM Open Source Demo (`v5.x`)**—migrating **58 legacy Katalon Studio (`v10.0.1` / Groovy / Selenium `4.22.0`)** test cases into a layered **8-Area Playwright TypeScript (`v1.65.2`)** automation framework integrated with **Zod** response schema validation, **Docker**, **Jenkins Declarative Pipeline**, **GitHub Actions**, and **Allure Report**.
 
 ### Key Engineering Outcomes
 
@@ -13,9 +13,9 @@ This case study documents the end-to-end re-architecture of an enterprise UI aut
 | **Cumulative Sequential Sum** | No full-suite CSV/XML exists *(only 6-TC `Scope Test` measured)* | **`633.2s`** (`55` tests) / **`699.6s`** (incl. `66.4s` setup) `[Projected / Estimated]` | *Estimated by summing durations from a `workers: 2` run — NOT a measured `workers: 1` run* |
 | **1-Worker Mean Time per Test** | **`53.92s / TC`** `[Measured — 11 non-outlier Scope TCs]` *(or `64.84s / TC` incl. `179.47s` outlier)* | **`11.51s / test`** (`633.2s / 55` tests) `[Projected / Estimated 1-worker]` *(2-worker amortized: `6.39s / entry`)* | **`4.7x` estimated per-test reduction** *(architecture & caching; plus `~1.96x` from `2` workers)* |
 | **First-Attempt Pass Rate** | Shared static IDs (`060997` / `970906`) caused cross-suite state coupling | **`100.0%`** (`56 / 56` entries passed, `0` flaky, `0` retries triggered; `retries: 1` configured) `[Measured — 1 local run]` | Longitudinal cloud CI tracking configured in [`docs/CI_RELIABILITY_LOG.md`](./CI_RELIABILITY_LOG.md) |
-| **False-Positive Assertions** | **17+ tautological checks** (`verifyMatch('970906', '970906')`) | **`0` tautologies** — 100% real DOM & Zod schema assertions | **Eliminated silent test escapes** |
-| **File Upload Compatibility** | Windows/GUI-only (`java.awt.Robot` clipboard paste) | **Cross-platform headless** (`locator.setInputFiles()`) | **100% Docker & Linux CI ready** |
-| **Test Naming & Traceability** | Mixed Indonesian with typos (`karaywan`, `Autocomplate`) | **100% standardized English (`Should ...`)** + preserved `TC` IDs | **Enterprise & international standard** |
+| **False-Positive Assertions** | **36 tautological `verifyMatch` calls** across 32 scripts | **`0` tautologies** — real DOM & Zod response schema assertions | **Replaced tautological false-positives** |
+| **File Upload Compatibility** | Windows/GUI-only (`java.awt.Robot` clipboard paste) | **Cross-platform headless** (`locator.setInputFiles()`) | **Docker & Linux CI compatible** |
+| **Test Naming & Traceability** | Mixed Indonesian with typos (`karaywan`, `Autocomplate`) | **Standardized English (`Should ...`)** + preserved `TC` IDs | **Consistent English reporting & ID traceability** |
 
 ---
 
@@ -66,7 +66,7 @@ Measured on **December 2, 2026 (`20:19–20:25 WIB`, `13:19 UTC` peak traffic)**
 
 #### Speedup Attribution & Methodology Assumptions
 1. **Single 1-Worker Comparison Methodology:** Comparing the outlier-adjusted legacy mean (**`53.92s / TC` `[Measured]`**) against the estimated per-test duration of the **55 automated Playwright tests** (**`11.51s / test` `[Projected]`** = `633.2s / 55`, excluding `auth.setup.ts`; `12.49s / entry` if `auth.setup.ts` is included) yields a **`4.7x` estimated single-worker reduction**. Note that `633.2s` (`699.6s` with setup) is an **arithmetic sum of durations recorded during a `workers: 2` run**, not an independent `workers: 1` execution.
-2. **Where the GainsActually Come From:**
+2. **Where the Gains Come From:**
    - **Session Reuse (`storageState`) & Step Consolidation:** Eliminates the `~68.7%–75.5%` browser-restart and UI re-login overhead per test.
    - **Worker Static-Bundle Caching (`static-cache.helper.ts`):** Avoids re-downloading `3.25 MB` of uncompressed Vue bundles across 56 ephemeral contexts during peak-hour bandwidth throttling.
    - **Fast API Data Seeding (`seedEmployee()`) & Zero Static Sleeps:** Seeds test records in `~2–4s` via REST instead of `~15–25s` UI forms and removes hardcoded `WebUI.delay()` calls.
@@ -88,10 +88,10 @@ Measured on **December 2, 2026 (`20:19–20:25 WIB`, `13:19 UTC` peak traffic)**
 
 ### 2.3 Network Diagnostics: Solving Peak-Hour Uncompressed Bundle Throttling
 
-During benchmark profiling at peak global traffic hours (`13:00 UTC`), HTTP inspection of `opensource-demo.orangehrmlive.com` (`nginx/1.18.0`) revealed a critical infrastructure constraint:
-- OrangeHRM serves `/web/dist/js/chunk-vendors.js` (`1,710 KB`) and `/web/dist/js/app.js` (`1,508 KB`) **uncompressed (without `gzip` or `br`)**—totaling **`3.25 MB`** of static assets.
-- Under peak load, the demo server throttles per-connection bandwidth to `~30 KB/s` (`~35s–58s` for a cold download). Because Playwright isolates each test inside a fresh incognito `BrowserContext` with an empty HTTP cache, 56 tests would normally re-download **`~182 MB`** of identical webpack bundles.
-- **Engineering Solution (`fixtures/static-cache.helper.ts`)**: We implemented a worker-scoped HTTP cache interceptor exclusively for immutable `/web/dist/*` and `/web/images/*` build assets. Each worker fetches the live bundles from OrangeHRM once and serves subsequent context loads from memory in `<5 ms`, while **100% of `/web/index.php/*` HTML documents, SSR CSRF tokens, cookies, and `/api/v2/*` REST endpoints hit the live server untouched**. This mirrors real browser HTTP caching, saves `~175 MB` of charity demo bandwidth per run, and eliminated peak-hour navigation timeouts completely.
+During benchmark profiling at peak global traffic hours (`13:00 UTC`), HTTP inspection of `opensource-demo.orangehrmlive.com` (`nginx/1.18.0`) revealed a notable infrastructure constraint:
+- OrangeHRM serves `/web/dist/js/chunk-vendors.js` (`1,670.4 KiB` / `1.71 MB` decimal) and `/web/dist/js/app.js` (`1,507.6 KiB` / `1.54 MB` decimal) **uncompressed (without `gzip` or `br`)**—totaling **`3.25 MB`** (`3,178.0 KiB`) of static JS bundles.
+- Under peak load, the demo server throttles per-connection bandwidth to `~30 KB/s` (`~35s–58s` for a cold download). Because Playwright isolates each test inside a fresh incognito `BrowserContext` with an empty HTTP cache, 56 entries would otherwise transfer **`~182 MB`** of identical webpack bundles.
+- **Engineering Solution (`fixtures/static-cache.helper.ts`)**: We implemented a worker-scoped HTTP cache interceptor for immutable `/web/dist/*` and `/web/images/*` assets. Each worker fetches the live bundles from OrangeHRM once and serves subsequent context loads from memory, while **all `/web/index.php/*` HTML documents, SSR CSRF tokens, cookies, and `/api/v2/*` REST endpoints hit the live server untouched**. To prevent masking static bundle regressions when testing asset deployments directly, the cache can be bypassed via `DISABLE_STATIC_ASSET_CACHE=true`.
 
 ---
 
@@ -99,7 +99,7 @@ During benchmark profiling at peak global traffic hours (`13:00 UTC`), HTTP insp
 
 ### 3.1 Test Naming & Internationalization Standardization
 
-Legacy test cases mixed Indonesian phrases with inconsistent capitalization and spelling errors across folders, object names, and suites (`Hapus Karywan.ts`, `inputPaasword.rs`, `toasSuccess.rs`, `TC 012 tombol cancel tambah karaywan`, `TC 014 Autocomplate nama karywan`). All 56 tests were standardized into **idiomatic English (`Should ...` BDD style)** while preserving original module and test IDs for 100% backward traceability:
+Legacy test cases mixed Indonesian phrases with inconsistent capitalization and spelling errors across folders, object names, and suites (`Hapus Karywan.ts`, `inputPaasword.rs`, `toasSuccess.rs`, `TC 012 tombol cancel tambah karaywan`, `TC 014 Autocomplate nama karywan`). All 56 Playwright entries (`55` tests + `1` setup) were standardized into **idiomatic English (`Should ...` BDD style)** while preserving original module and test IDs for backward traceability:
 
 ```text
 # Legacy Katalon Naming (Indonesian + Typos)
@@ -117,7 +117,7 @@ TC - HK 007: Delete Employee Journey (PIM)
 
 ### 3.2 Selector Resilience & Strict Zero-Assertion POM
 
-55 out of 58 Katalon `.rs` files used deep positional XPaths or brittle button indexes, coupled with `0` timeouts that spammed `Timeout '0' is invalid`:
+55 out of 58 Katalon `.rs` objects used XPath selectors (`51` relying on positional DOM paths or button indexes, and `4` using ID-based XPaths), alongside `1` CSS, `1` IMAGE, and `1` BASIC object—coupled with `0` timeouts that logged repeated `Timeout '0' is invalid` warnings:
 
 ```xml
 <!-- Legacy Katalon Object Repository (Delete Employee/buttonDelete.rs & PIM/inputFirstname.rs) -->
@@ -144,11 +144,11 @@ deleteButtonInRow(rowText: string): Locator {
 
 ### 3.3 Headless & Docker-Ready File Uploads vs OS-Level `java.awt.Robot`
 
-Legacy photo upload tests (`TC - TK 004 / TC 010–011` and `TC - EK 006 / TC 005–006`) manipulated the Windows system clipboard and simulated physical OS keystrokes (`CTRL+V`, `ENTER`) with a hardcoded `C:\Users\rafki\...` path and 12 seconds of `sleep`/`delay`—making execution inside Docker, Linux CI, or headless browsers impossible:
+Legacy photo upload tests (`TC - TK 004 / TC 010–011` and `TC - EK 006 / TC 005–006`) manipulated the Windows system clipboard and simulated physical OS keystrokes (`CTRL+V`, `ENTER`) with a hardcoded `C:\Users\<user>\...` path and 12 seconds of `sleep`/`delay`—making execution inside Docker, Linux CI, or headless browsers impossible:
 
 ```groovy
-// Legacy Katalon (Scripts/TC - TK 004/TC 010 Tambah karyawan dengan foto/Script1733632143341.groovy)
-String filePath = 'C:\\Users\\rafki\\git\\automationTest\\Screenshots\\test_upload.png'
+// Legacy Katalon (Scripts/TC - TK 004/TC 010 Tambah karyawan dengan foto/Script1733632143341.groovy — path sanitized)
+String filePath = 'C:\\Users\\<user>\\git\\automationTest\\Screenshots\\test_upload.png'
 StringSelection filePathSelection = new StringSelection(filePath)
 Toolkit.getDefaultToolkit().getSystemClipboard().setContents(filePathSelection, null)
 
@@ -179,7 +179,7 @@ async uploadProfilePhoto(filePath: string): Promise<void> {
 
 ### 3.4 Eliminating False-Positive Tautologies & Input Target Bugs
 
-Code audit of the legacy Groovy scripts uncovered **17+ false-positive assertions** across `OW 001`, `CK 005`, `HK 007`, and `Scope Test` where `WebUI.getText(...)` return values were discarded (and returned `""` on `<input>` tags anyway) followed by comparing a hardcoded string literal against itself—meaning the test **always passed even if deletion or search completely failed**. Additionally, `CK 005 / TC 009` accidentally typed the invalid username into `inputEmployeeid` twice:
+Static audit of the legacy Groovy scripts uncovered **36 tautological `verifyMatch` calls across 32 scripts** (`OW 001`: 1, `CK 005`: 21 across 18 scripts, `EK 006`: 6, `HK 007`: 5, `Scope Test`: 3) where `WebUI.getText(...)` return values were discarded (and returned `""` on `<input>` tags anyway) followed by comparing a hardcoded string literal against itself—meaning the assertion **always evaluated true even if deletion or search failed**. Additionally, `CK 005 / TC 009` typed the invalid username into `inputEmployeeid` twice:
 
 ```groovy
 // Legacy Katalon Bug #1: Tautological False-Positive (TC - HK 007 / TC 005 Validasi data yang dihapus)
@@ -204,12 +204,12 @@ await expect(pimListPage.tableRows).toHaveCount(0);
 
 ---
 
-### 3.5 Session Reuse, Fast API Seeding & Automatic Teardown
+### 3.5 Session Reuse, Fast API Seeding & Annotated Fallback/Teardown
 
 Legacy suites hardcoded Employee IDs (`060997`, `970906`, `65456453`)—causing mismatch failures when `Cari data karyawan.ts` seeded `65456453` in setup but searched for `060997` in tests. In Playwright:
 1. **`tests/auth.setup.ts`** logs in once and saves `playwright/.auth/admin.json` (`storageState`).
 2. **`data/employee.factory.ts`** generates collision-free Employee IDs (`<=10` chars) and unique names per test.
-3. **`fixtures/pim.fixture.ts`** seeds test employees in `~1–3s` via **`PimApiClient`** (with automatic fallback to `PimAddPage.createEmployeeFast()` if internal endpoints restrict POST) and automatically batch-deletes all created employees in teardown:
+3. **`fixtures/pim.fixture.ts`** seeds test employees via **`PimApiClient`** (if internal endpoints reject POST, it logs a warning, attaches a `seed-fallback` report annotation via `testInfo.annotations`, and falls back to `PimAddPage.createEmployeeFast()`), then batch-deletes created employees in teardown (recording a `teardown-warning` annotation if cleanup fails):
 
 ```typescript
 // New Playwright Isolated Test Pattern (tests/ui/pim/edit-employee.spec.ts)
@@ -218,7 +218,7 @@ test('TC 001 - Should update First Name of an existing employee @smoke', async (
   pimListPage,
   pimEditPage,
 }) => {
-  const seeded = await seedEmployee(); // Created via API in ~2s & auto-registered for teardown deletion
+  const seeded = await seedEmployee(); // Created via API & registered for teardown deletion
   const updatedFirstName = `KafiEdit${seeded.employeeId.slice(-3)}`;
 
   await pimListPage.goto();
@@ -236,6 +236,6 @@ test('TC 001 - Should update First Name of an existing employee @smoke', async (
 
 ## 4. DevOps, Containerization & Reporting Modernization
 
-- **Secret Hygiene**: Replaced legacy `github_action.yml` (which committed a plaintext Katalon TestOps token) with `.env` + Jenkins Credentials + GitHub Actions Secrets, enforcing `.gitignore` rules on `resource-data/`, `.env`, and `reports/`.
-- **Reproducible Execution (`Dockerfile`)**: Built on official `mcr.microsoft.com/playwright:v1.65.2-noble` for zero-drift execution across Windows, macOS, Linux, and CI agents.
-- **Enterprise CI/CD (`Jenkinsfile` + `.github/workflows/playwright.yml`)**: Parameterized suite execution (`smoke`, `regression`, `auth`, `pim`, `api`, `e2e`) with automatic **Allure Report** dashboard publishing and Playwright trace/screenshot archiving.
+- **Secret Hygiene**: The legacy Katalon reference archive contained a `github_action.yml` snippet with a plaintext Katalon TestOps token; that legacy archive was excluded via `.gitignore` from inception (never committed to this repository's Git history). Configuration now reads from `.env`, Jenkins Credentials, and GitHub Actions Secrets (with fallback defaults to OrangeHRM's public demo credentials `Admin` / `admin123` when secrets are unset).
+- **Reproducible Execution (`Dockerfile`)**: Built on official `mcr.microsoft.com/playwright:v1.65.2-noble` for consistent execution across Windows, macOS, Linux, and CI agents.
+- **Containerized CI/CD (`Jenkinsfile` + `.github/workflows/playwright.yml`)**: Parameterized suite execution (`smoke`, `regression`, `auth`, `pim`, `api`, `e2e`) with pre-flight SUT availability checks, failure-category telemetry, **Allure Report** publishing, and Playwright trace/screenshot archiving.

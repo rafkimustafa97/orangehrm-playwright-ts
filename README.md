@@ -2,7 +2,7 @@
 
 [![Playwright Tests](https://github.com/rafkimustafa97/orangehrm-playwright-ts/actions/workflows/playwright.yml/badge.svg)](https://github.com/rafkimustafa97/orangehrm-playwright-ts/actions/workflows/playwright.yml)
 
-Enterprise-grade UI, REST API, and End-to-End test automation framework for **OrangeHRM Open Source Demo (`v5.x`)**, migrated from a legacy **58-Test-Case Katalon Studio (`v10.0.1` / Groovy / Selenium)** project into a strictly layered **Playwright + TypeScript (`v1.65.2`)** architecture integrated with **Zod**, **Docker**, **Jenkins Declarative Pipeline**, **GitHub Actions**, and **Allure Report**.
+Structured UI, REST API, and End-to-End test automation framework for **OrangeHRM Open Source Demo (`v5.x`)**, migrated from a legacy **58-Test-Case Katalon Studio (`v10.0.1` / Groovy / Selenium)** project into a layered **Playwright + TypeScript (`v1.65.2`)** architecture integrated with **Zod** response schema validation, **Docker**, **Jenkins Declarative Pipeline**, **GitHub Actions**, and **Allure Report**.
 
 > **Engineering Case Study & Live CI Telemetry:**
 > - [**`docs/MIGRATION_CASE_STUDY.md`**](./docs/MIGRATION_CASE_STUDY.md) — Step-level JUnit/CSV log benchmarks, peak-hour network bottleneck diagnostics, and 5 side-by-side **Groovy/Katalon vs TypeScript/Playwright** code comparisons.
@@ -21,9 +21,9 @@ Compared against sanitized historical Katalon logs in [`docs/benchmarks/legacy-k
 | **Cumulative Sequential Sum** | No full-suite log exists *(only 6-TC `Scope Test` measured)* | **`633.2s`** (`55` tests) / **`699.6s`** (incl. `66.4s` setup) `[Projected / Estimated]` | *Estimated by summing durations from a `workers: 2` run — NOT a measured `workers: 1` run* |
 | **1-Worker Mean Time per Test** | **`53.92s / TC`** `[Measured — 11 non-outlier Scope TCs]` *(or `64.84s / TC` incl. `179.47s` cold-start outlier)* | **`11.51s / test`** (`633.2s / 55` tests) `[Projected / Estimated 1-worker]` *(2-worker amortized: `6.39s / entry`)* | **`4.7x` estimated per-test reduction** *(architecture & caching; plus `~1.96x` from `2` workers)* |
 | **First-Attempt Pass Rate** | Shared static IDs (`060997` / `970906`) caused cross-suite state coupling | **`100.0%`** (`56 / 56` entries passed, `0` flaky, `0` retries triggered; `retries: 1` configured) `[Measured — 1 local run]` | Longitudinal cloud stability tracked in [`docs/CI_RELIABILITY_LOG.md`](./docs/CI_RELIABILITY_LOG.md) |
-| **Assertion Integrity** | **17+ tautological false-positives** (`verifyMatch('970906', '970906')`) | **`0` tautologies** — 100% real DOM & **Zod** schema checks | **Eliminated silent defect escapes** |
-| **File Upload Strategy** | OS-bound `java.awt.Robot` clipboard paste + `delay(10)` | Native headless `locator.setInputFiles()` | **100% Docker & Linux CI compatible** |
-| **Naming & Internationalization** | Mixed Indonesian with typos (`karaywan`, `Autocomplate`) | **100% standardized English (`Should ...`)** + preserved `TC` IDs | **Global enterprise reporting standard** |
+| **Assertion Integrity** | **36 tautological `verifyMatch` calls** across 32 scripts (`verifyMatch('970906', '970906')`) | **`0` tautologies** — real DOM state & **Zod** response schema checks | **Replaced tautological false-positives** |
+| **File Upload Strategy** | OS-bound `java.awt.Robot` clipboard paste + `delay(10)` | Native headless `locator.setInputFiles()` | **Docker & Linux CI compatible** |
+| **Naming & Internationalization** | Mixed Indonesian with typos (`karaywan`, `Autocomplate`) | **Standardized English (`Should ...`)** + preserved `TC` IDs | **Consistent English reporting & ID traceability** |
 
 > **Methodology & Non-Equivalent Conditions Note:**
 > 1. **1-Worker Comparison Methodology:** Compares the arithmetic mean of the **11 non-outlier legacy `Scope Test` runs (`53.92s/TC`)**—excluding a single `179.47s` CLI cold-start outlier (`TC 001`)—against the **estimated per-test mean of the 55 automated Playwright tests (`11.51s/test` = `633.2s / 55`)**, excluding `auth.setup.ts` (`66.4s`). Note that `633.2s` (`699.6s` with setup) is **estimated by summing test durations from a `workers: 2` run**, not from an actual `workers: 1` run.
@@ -48,7 +48,7 @@ Compared against sanitized historical Katalon logs in [`docs/benchmarks/legacy-k
 
 ---
 
-## Mandatory 8-Area Architecture (`antigravity.md`)
+## 8-Area Project Architecture (`antigravity.md`)
 
 **"Structure first. Then let AI write the tests."**
 
@@ -67,7 +67,7 @@ orangehrm-playwright-ts/
 │   │       ├── edit-employee.spec.ts     # TC - EK 006 (6 TCs)
 │   │       └── delete-employee.spec.ts   # TC - HK 007 (5 TCs)
 │   ├── api/
-│   │   └── pim-employees.spec.ts   # Internal OrangeHRM PIM REST API contract & Zod validation (2 TCs)
+│   │   └── pim-employees.spec.ts   # Internal OrangeHRM PIM REST API CRUD & Zod schema validation (2 TCs)
 │   └── e2e/
 │       └── employee-lifecycle.spec.ts    # Scope Test full 6-step E2E Employee Lifecycle (@smoke)
 ├── pages/                          # [02] Page Object Model (Pure locators & actions — ZERO expect())
@@ -81,7 +81,7 @@ orangehrm-playwright-ts/
 ├── fixtures/                       # [03] Custom fixtures, storageState, static bundle cache & auto-cleanup
 │   ├── base.fixture.ts
 │   ├── pim.fixture.ts
-│   └── static-cache.helper.ts      # Worker-level HTTP cache for immutable /web/dist/* bundles
+│   └── static-cache.helper.ts      # Worker-level HTTP cache (/web/dist/*); opt-out via DISABLE_STATIC_ASSET_CACHE=true
 ├── data/                           # [04] Dynamic unique data factories & file upload test assets
 │   ├── employee.factory.ts
 │   └── assets/
@@ -99,13 +99,16 @@ orangehrm-playwright-ts/
 │   ├── skills/qa-architecture/SKILL.md
 │   └── workflows/add-new-spec.md
 ├── docs/
-│   └── MIGRATION_CASE_STUDY.md     # Detailed Katalon -> Playwright benchmark & code comparison
-├── reports/                        # [08] Playwright HTML report, Allure results, traces & screenshots
+│   ├── MIGRATION_CASE_STUDY.md     # Katalon -> Playwright benchmark & code comparison
+│   ├── CI_RELIABILITY_LOG.md       # Daily GitHub Actions regression telemetry ledger
+│   └── benchmarks/legacy-katalon/  # Sanitized historical Katalon JUnit XML & CSV exports
+├── scripts/                        # CI metrics parser & burn-in summary aggregator
+├── reports/                        # [08] JSON summary, HTML report, Allure results, traces & screenshots
 ├── Dockerfile                      # [08] Official Playwright container image (v1.65.2-noble)
 ├── Jenkinsfile                     # [08] Jenkins Declarative Pipeline + Allure Report publisher
-├── .github/workflows/playwright.yml# [08] GitHub Actions Smoke & Regression pipeline
+├── .github/workflows/playwright.yml# [08] GitHub Actions Smoke & Scheduled Regression pipeline
 ├── antigravity.md                  # [07] Root architecture charter
-├── playwright.config.ts            # [06] workers: 2, retries: 1, HTML + Allure reporters
+├── playwright.config.ts            # [06] workers: 2, retries: 1, JSON + HTML + Allure reporters
 └── .env.example                    # [06] Environment variables template
 ```
 
@@ -113,19 +116,19 @@ orangehrm-playwright-ts/
 
 ## Complete Migration Matrix & Naming Standardization (58 Legacy TCs)
 
-All legacy Indonesian test titles (including original naming typos such as `karaywan`, `Autocomplate`, `Hapus Karywan`, and `inputPaasword`) were standardized to **100% idiomatic English (`Should ...` convention)** while preserving legacy module codes (`TC - OW 001` through `TC - HK 007`) for full audit traceability:
+All legacy Indonesian test titles (including original naming typos such as `karaywan`, `Autocomplate`, `Hapus Karywan`, and `inputPaasword`) were standardized to **idiomatic English (`Should ...` convention)** while preserving legacy module codes (`TC - OW 001` through `TC - HK 007`) for audit traceability:
 
 | Legacy Module | Feature Area | Legacy TCs | Playwright Spec File | Key Bug Fixes & Engineering Upgrades |
 | :--- | :--- | :---: | :--- | :--- |
-| `TC - OW 001` | Open Website | 2 | `tests/ui/auth/open-website.spec.ts` | Replaced hardcoded string tautology on wrong-URL test with real URL & Login heading absence checks. |
+| `TC - OW 001` | Open Website | 2 | `tests/ui/auth/open-website.spec.ts` | Replaced hardcoded string tautology on wrong-URL test (`1` tautological `verifyMatch`) with real URL & Login heading absence checks. |
 | `TC - LW 002` | Login Website | 7 | `tests/ui/auth/login.spec.ts` | Added real assertions on `TC 007` (no login click) and scoped inline `Required` field validations. |
 | `TC - LP 003` | Forgot Password | 2 | `tests/ui/auth/forgot-password.spec.ts` | Isolated reset username to protect shared `Admin` demo account from reset lockouts. |
 | `TC - TK 004` | Add Employee (PIM) | 11 | `tests/ui/pim/add-employee.spec.ts` | Replaced `java.awt.Robot` upload with `setInputFiles()`; dynamic unique IDs + auto-teardown cleanup. |
-| `TC - CK 005` | Search Employee (PIM) | 19 | `tests/ui/pim/search-employee.spec.ts` | Replaced 15+ tautological `verifyMatch` checks; fixed `TC 009` wrong target input bug; fixed `.oxd-autocomplete-dropdown` checks & `Reset` `toHaveValue('')` assertions. |
-| `TC - EK 006` | Edit Employee (PIM) | 6 | `tests/ui/pim/edit-employee.spec.ts` | Eliminated sequential dependency (`060997` -> `970906`); each test seeds & cleans up its own employee. |
-| `TC - HK 007` | Delete Employee (PIM) | 5 | `tests/ui/pim/delete-employee.spec.ts` | Fixed `TC 005` false-positive by asserting `No Records Found` and zero rows on re-search. |
-| `Scope Test` | E2E Smoke Suite | 6 | `tests/e2e/employee-lifecycle.spec.ts` | Unified into a structured 6-step `test.step` end-to-end journey from fresh login through verified deletion. |
-| `API - PIM 001` | *PIM REST Contract* | *+2* | `tests/api/pim-employees.spec.ts` | Validates HTTP status codes & **Zod** schemas for create, list, and delete endpoints. |
+| `TC - CK 005` | Search Employee (PIM) | 19 | `tests/ui/pim/search-employee.spec.ts` | Replaced `21` tautological `verifyMatch` calls across `18` scripts; fixed `TC 009` wrong target input bug; fixed `.oxd-autocomplete-dropdown` checks & `Reset` `toHaveValue('')` assertions. |
+| `TC - EK 006` | Edit Employee (PIM) | 6 | `tests/ui/pim/edit-employee.spec.ts` | Replaced `6` tautological `verifyMatch` calls and eliminated sequential dependency (`060997` -> `970906`); each test seeds & cleans up its own employee. |
+| `TC - HK 007` | Delete Employee (PIM) | 5 | `tests/ui/pim/delete-employee.spec.ts` | Replaced `5` tautological `verifyMatch` calls; fixed `TC 005` false-positive by asserting `No Records Found` and zero rows on re-search. |
+| `Scope Test` | E2E Smoke Suite | 6 | `tests/e2e/employee-lifecycle.spec.ts` | Replaced `3` tautological `verifyMatch` calls and unified 6 chained TCs into a 6-step `test.step` E2E journey. |
+| `API - PIM 001` | *PIM REST CRUD & Schema* | *+2* | `tests/api/pim-employees.spec.ts` | Validates HTTP status codes & **Zod** response schemas on create/list/delete and fixture seeding. |
 
 ### Test Count Reconciliation: Why 58 Legacy `.tc` Files = 55 Automated Tests + 1 Setup (`56` Entries)
 
@@ -161,7 +164,7 @@ Default values target `https://opensource-demo.orangehrmlive.com` (`Admin` / `ad
 # Run @smoke gate (Auth + PIM + API + E2E lifecycle)
 npm run test:smoke
 
-# Run full regression suite (all 56 standardized English tests)
+# Run full regression suite (55 automated tests + 1 auth setup)
 npm test
 
 # Run specific layers
