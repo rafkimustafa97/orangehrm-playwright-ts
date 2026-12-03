@@ -13,5 +13,6 @@ This ledger is **automatically populated by GitHub Actions** (`scripts/record-ci
 <!-- CI_LOG_TABLE_START -->
 | Date (UTC) | Run | Trigger | Total | Passed (1st Try) | Flaky (Retried) | Failed | Skipped | Duration | Status | Failure Category | Proof |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- | :---: |
+| 2026-12-03 04:28 | #10 | `workflow_dispatch` | 56 | 56 | 0 | 0 | 0 | 133.0s | **PASS** | None | [Run #10](https://github.com/rafkimustafa97/orangehrm-playwright-ts/actions/runs/47035402499) |
 
 <!-- CI_LOG_TABLE_END -->
