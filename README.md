@@ -1,8 +1,12 @@
 # OrangeHRM Test Automation Framework — Playwright TypeScript (8-Area Architecture)
 
+[![Playwright Tests](https://github.com/rafkimustafa97/orangehrm-playwright-ts/actions/workflows/playwright.yml/badge.svg)](https://github.com/rafkimustafa97/orangehrm-playwright-ts/actions/workflows/playwright.yml)
+
 Enterprise-grade UI, REST API, and End-to-End test automation framework for **OrangeHRM Open Source Demo (`v5.x`)**, migrated from a legacy **58-Test-Case Katalon Studio (`v10.0.1` / Groovy / Selenium)** project into a strictly layered **Playwright + TypeScript (`v1.65.2`)** architecture integrated with **Zod**, **Docker**, **Jenkins Declarative Pipeline**, **GitHub Actions**, and **Allure Report**.
 
-> **Deep-Dive Engineering Case Study:** Read [**`docs/MIGRATION_CASE_STUDY.md`**](./docs/MIGRATION_CASE_STUDY.md) for step-level JUnit/CSV log benchmarks, peak-hour network bottleneck diagnostics, and 5 side-by-side **Groovy/Katalon vs TypeScript/Playwright** code comparisons.
+> **Engineering Case Study & Live CI Telemetry:**
+> - [**`docs/MIGRATION_CASE_STUDY.md`**](./docs/MIGRATION_CASE_STUDY.md) — Step-level JUnit/CSV log benchmarks, peak-hour network bottleneck diagnostics, and 5 side-by-side **Groovy/Katalon vs TypeScript/Playwright** code comparisons.
+> - [**`docs/CI_RELIABILITY_LOG.md`**](./docs/CI_RELIABILITY_LOG.md) — Automated daily GitHub Actions full-regression burn-in ledger with verifiable run links.
 
 ---
 

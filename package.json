@@ -12,7 +12,9 @@
     "test:e2e": "playwright test tests/e2e --project=chromium",
     "report": "playwright show-report reports/html",
     "allure:generate": "npx allure generate reports/allure-results --clean -o reports/allure-report",
-    "allure:open": "npx allure open reports/allure-report"
+    "allure:open": "npx allure open reports/allure-report",
+    "ci:record": "node scripts/record-ci-metrics.js",
+    "ci:summarize": "node scripts/summarize-burn-in.js"
   },
   "keywords": [
     "playwright",

@@ -15,6 +15,7 @@ export default defineConfig({
   },
   reporter: [
     ['list'],
+    ['json', { outputFile: 'reports/summary.json' }],
     ['html', { outputFolder: 'reports/html', open: 'never' }],
     [
       'allure-playwright',
