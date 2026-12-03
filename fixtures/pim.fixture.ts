@@ -56,7 +56,7 @@ export const test = base.extend<PimFixtures>({
     await use(client);
   },
 
-  trackEmployeeForCleanup: async ({ pimApiClient }, use) => {
+  trackEmployeeForCleanup: async ({ pimApiClient }, use, testInfo) => {
     const targets: CleanupTarget[] = [];
 
     await use((target: CleanupTarget) => {
@@ -70,25 +70,52 @@ export const test = base.extend<PimFixtures>({
       if (target.empNumber) {
         empNumbersToDelete.add(target.empNumber);
       } else if (target.employeeId) {
-        const found = await pimApiClient
-          .findEmpNumberByEmployeeId(target.employeeId)
-          .catch(() => undefined);
-        if (found) {
-          empNumbersToDelete.add(found);
+        try {
+          const found = await pimApiClient.findEmpNumberByEmployeeId(
+            target.employeeId,
+          );
+          if (found) {
+            empNumbersToDelete.add(found);
+          }
+        } catch (err) {
+          const msg = `Failed to look up employeeId "${target.employeeId}" during teardown: ${err instanceof Error ? err.message : String(err)}`;
+          console.warn(`[pim-teardown] ${msg}`);
+          testInfo.annotations.push({
+            type: 'teardown-warning',
+            description: msg,
+          });
         }
       }
     }
 
     if (empNumbersToDelete.size > 0) {
-      await pimApiClient
-        .deleteEmployees([...empNumbersToDelete])
-        .catch(() => {});
+      const ids = [...empNumbersToDelete];
+      try {
+        const deleteResp = await pimApiClient.deleteEmployees(ids);
+        // HTTP 404 means the test scenario itself already deleted the employee (idempotent clean state)
+        if (!deleteResp.ok() && deleteResp.status() !== 404) {
+          const msg = `DELETE /pim/employees returned HTTP ${deleteResp.status()} for empNumbers [${ids.join(', ')}]`;
+          console.warn(`[pim-teardown] ${msg}`);
+          testInfo.annotations.push({
+            type: 'teardown-warning',
+            description: msg,
+          });
+        }
+      } catch (err) {
+        const msg = `Exception while deleting empNumbers [${ids.join(', ')}]: ${err instanceof Error ? err.message : String(err)}`;
+        console.warn(`[pim-teardown] ${msg}`);
+        testInfo.annotations.push({
+          type: 'teardown-warning',
+          description: msg,
+        });
+      }
     }
   },
 
   seedEmployee: async (
     { pimApiClient, pimAddPage, trackEmployeeForCleanup },
     use,
+    testInfo,
   ) => {
     const seeder = async (
       overrides: Partial<EmployeeSeed> = {},
@@ -96,6 +123,7 @@ export const test = base.extend<PimFixtures>({
       const employee = buildUniqueEmployee(overrides);
 
       // Primary Strategy: Fast CSRF/Session-aware Internal REST API Seeding
+      let failureReason = 'unknown error';
       const apiResp = await pimApiClient
         .createEmployee({
           firstName: employee.firstName,
@@ -103,7 +131,10 @@ export const test = base.extend<PimFixtures>({
           lastName: employee.lastName,
           employeeId: employee.employeeId,
         })
-        .catch(() => null);
+        .catch((err: unknown) => {
+          failureReason = err instanceof Error ? err.message : String(err);
+          return null;
+        });
 
       if (apiResp && apiResp.ok()) {
         const body = (await apiResp.json()) as {
@@ -117,6 +148,17 @@ export const test = base.extend<PimFixtures>({
         });
         return employee;
       }
+
+      if (apiResp) {
+        failureReason = `HTTP ${apiResp.status()}`;
+      }
+
+      const fallbackNotice = `API seeding failed (${failureReason}) for employeeId "${employee.employeeId}"; falling back to UI PimAddPage.createEmployeeFast().`;
+      console.warn(`[pim-seeder] ${fallbackNotice}`);
+      testInfo.annotations.push({
+        type: 'seed-fallback',
+        description: fallbackNotice,
+      });
 
       // Fallback Strategy: UI Seeding via PimAddPage if OrangeHRM internal API restricts POST
       const fallbackEmpNumber = await pimAddPage.createEmployeeFast({

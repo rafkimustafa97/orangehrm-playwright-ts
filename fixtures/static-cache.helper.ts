@@ -9,14 +9,24 @@ interface CachedStaticAsset {
 const assetMemoryCache = new Map<string, CachedStaticAsset>();
 const inFlightRequests = new Map<string, Promise<CachedStaticAsset | null>>();
 
+export function isStaticAssetCacheDisabled(): boolean {
+  const flag = process.env.DISABLE_STATIC_ASSET_CACHE?.trim().toLowerCase();
+  return flag === 'true' || flag === '1';
+}
+
 /**
  * Preserves immutable OrangeHRM static build bundles (/web/dist/*, /web/images/*)
  * across ephemeral Playwright BrowserContexts within the same worker process—
  * mimicking standard browser HTTP caching while keeping 100% of HTML & API traffic live.
+ * Set DISABLE_STATIC_ASSET_CACHE=true to bypass this cache completely.
  */
 export async function attachStaticAssetCache(
   context: BrowserContext,
 ): Promise<void> {
+  if (isStaticAssetCacheDisabled()) {
+    return;
+  }
+
   await context.route(/\/web\/(dist|images)\//, async (route) => {
     const request = route.request();
     if (request.method() !== 'GET') {
