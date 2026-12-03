@@ -10,34 +10,41 @@ Enterprise-grade UI, REST API, and End-to-End test automation framework for **Or
 
 ---
 
-## Executive Benchmark: Legacy Katalon Studio vs Playwright TypeScript
+## Benchmark Comparison: Legacy Katalon Studio vs Playwright TypeScript
 
-Measured directly against historical Katalon execution logs (`JUnit_Report.xml` & `.csv` on Chrome `131.0`) and the full standardized English Playwright regression suite (`56 tests` covering all **58 business scenarios + 2 REST API contract tests**):
+Compared against sanitized historical Katalon logs in [`docs/benchmarks/legacy-katalon/`](./docs/benchmarks/legacy-katalon/) (`JUnit_Report.xml` & `.csv`, Dec 10, 2024, Chrome `131.0`, 1 sequential browser) and the local Playwright full regression run (`55 automated tests + 1 auth setup project = 56 Playwright entries`, Dec 2, 2026, Chrome for Testing `159.0`, `workers: 2`):
 
-| Metric | Legacy Katalon Studio (`v10.0.1`) | New Playwright TypeScript (`v1.65.2`) | Measured Engineering Impact |
+| Metric | Legacy Katalon Studio (`v10.0.1`) | Playwright TypeScript (`v1.65.2`) | Comparison & Attribution |
 | :--- | :--- | :--- | :--- |
-| **6-Step Smoke Suite (`Scope Test`)** | `391.83s` (`6m 31.8s` GUI) / `386.29s` (`6m 26.3s` CLI) | **`79.2s` (`1m 19.2s`)** *(peak hour)* / **`~32.4s`** *(off-peak)* | **4.9x – 12.1x faster E2E runtime** |
-| **Full Suite Wall-Clock Runtime** | `~55 – 62 min` *(projected sequential at `64.8s/TC`)* | **`357.70s` (`5m 57.7s`)** for **all 56 tests** | **Full 58-scenario regression finishes faster than 6 legacy smoke tests** |
-| **Effective Throughput per Test** | `64.8s / test` *(68.7% lost to browser restarts & re-logins)* | **`6.39s / test`** *(`workers: 2` + `storageState` + API seeding)* | **10.1x higher throughput** |
-| **First-Attempt Pass Rate** | Fragile due to shared static IDs (`060997` / `970906`) | **`100.0%` (`56 / 56 passed`, `0 flaky`, `0 retries`)** | **Zero cross-test data collisions** |
+| **6-Step Smoke Flow (`Scope Test`)** | **`391.83s`** (`6m 31.8s` GUI) / **`386.29s`** (`6m 26.3s` CLI) `[Measured — 6 chained TCs]` | **`79.2s`** (`1m 19.2s`) `[Measured — 1 consolidated 6-step E2E test]` | **`4.9x` faster `[Measured]`** *(primarily from consolidating 6 browser launches/logins into 1 session)* |
+| **Full Suite Wall-Clock Runtime** | **`~52.1 min`** (`3,127.4s` at `53.92s/TC` outlier-adjusted; `~39.2–62.7 min` range) `[Projected — 58 TCs, 1 worker]` | **`357.70s`** (`5m 57.7s`) for `56` entries (`55` tests + `1` setup) `[Measured — 2 workers]` | Parallel execution (`workers: 2`) + `storageState` + API seeding + static bundle cache |
+| **Cumulative Sequential Sum** | No full-suite log exists *(only 6-TC `Scope Test` measured)* | **`633.2s`** (`55` tests) / **`699.6s`** (incl. `66.4s` setup) `[Projected / Estimated]` | *Estimated by summing durations from a `workers: 2` run — NOT a measured `workers: 1` run* |
+| **1-Worker Mean Time per Test** | **`53.92s / TC`** `[Measured — 11 non-outlier Scope TCs]` *(or `64.84s / TC` incl. `179.47s` cold-start outlier)* | **`11.51s / test`** (`633.2s / 55` tests) `[Projected / Estimated 1-worker]` *(2-worker amortized: `6.39s / entry`)* | **`4.7x` estimated per-test reduction** *(architecture & caching; plus `~1.96x` from `2` workers)* |
+| **First-Attempt Pass Rate** | Shared static IDs (`060997` / `970906`) caused cross-suite state coupling | **`100.0%`** (`56 / 56` entries passed, `0` flaky, `0` retries triggered; `retries: 1` configured) `[Measured — 1 local run]` | Longitudinal cloud stability tracked in [`docs/CI_RELIABILITY_LOG.md`](./docs/CI_RELIABILITY_LOG.md) |
 | **Assertion Integrity** | **17+ tautological false-positives** (`verifyMatch('970906', '970906')`) | **`0` tautologies** — 100% real DOM & **Zod** schema checks | **Eliminated silent defect escapes** |
 | **File Upload Strategy** | OS-bound `java.awt.Robot` clipboard paste + `delay(10)` | Native headless `locator.setInputFiles()` | **100% Docker & Linux CI compatible** |
 | **Naming & Internationalization** | Mixed Indonesian with typos (`karaywan`, `Autocomplate`) | **100% standardized English (`Should ...`)** + preserved `TC` IDs | **Global enterprise reporting standard** |
 
-### Per-Suite Regression Breakdown (100% English Suite — `357.70s` Total Wall-Clock)
+> **Methodology & Non-Equivalent Conditions Note:**
+> 1. **1-Worker Comparison Methodology:** Compares the arithmetic mean of the **11 non-outlier legacy `Scope Test` runs (`53.92s/TC`)**—excluding a single `179.47s` CLI cold-start outlier (`TC 001`)—against the **estimated per-test mean of the 55 automated Playwright tests (`11.51s/test` = `633.2s / 55`)**, excluding `auth.setup.ts` (`66.4s`). Note that `633.2s` (`699.6s` with setup) is **estimated by summing test durations from a `workers: 2` run**, not from an actual `workers: 1` run.
+> 2. **Projected Full Legacy Runtime:** No CSV/JUnit timing logs exist for the 52 modular Katalon TCs; `~52.1 min` (`58 × 53.92s`) is a linear projection (`~39.2 min` using the 5-TC CLI non-outlier mean of `40.52s/TC`; `~62.7 min` using the unadjusted 12-TC mean of `64.84s/TC`). Simpler auth/negative modular TCs without PIM navigation would execute faster than CRUD TCs.
+> 3. **Environmental Differences:** Legacy logs were recorded on Dec 10, 2024 (`02:13–02:53 WIB`, off-peak) on Chrome `131`, whereas the Playwright run was recorded on Dec 2, 2026 (`20:19–20:25 WIB`, peak UTC traffic) on Chrome for Testing `159` with worker-scoped `/web/dist/*` static asset caching enabled. Speed gains stem primarily from architectural changes (`storageState`, API seeding, static bundle caching, removal of `18s` hardcoded `WebUI.delay()`, and `2` parallel workers), not raw browser-driver speed alone.
 
-| Spec File | Legacy Module | Tests | 1st-Try Pass | Avg / Test | Range |
-| :--- | :--- | :---: | :---: | :---: | :---: |
-| `tests/auth.setup.ts` | Global `storageState` | 1 | `1 / 1` | `66.4s` | `66.4s` *(once)* |
-| `tests/ui/auth/open-website.spec.ts` | `TC - OW 001` | 2 | `2 / 2` | **`2.3s`** | `0.4s – 4.2s` |
-| `tests/ui/auth/login.spec.ts` | `TC - LW 002` | 7 | `7 / 7` | **`9.4s`** | `3.2s – 37.4s` |
-| `tests/ui/auth/forgot-password.spec.ts` | `TC - LP 003` | 2 | `2 / 2` | `34.3s` | `8.5s – 60.1s` |
-| `tests/api/pim-employees.spec.ts` | `API - PIM 001` *(Zod)* | 2 | `2 / 2` | **`3.9s`** | `3.8s – 4.0s` |
-| `tests/ui/pim/add-employee.spec.ts` | `TC - TK 004` | 11 | `11 / 11` | **`13.0s`** | `4.5s – 50.5s` |
-| `tests/ui/pim/search-employee.spec.ts` | `TC - CK 005` | 19 | `19 / 19` | **`7.8s`** | `5.0s – 11.8s` |
-| `tests/ui/pim/edit-employee.spec.ts` | `TC - EK 006` | 6 | `6 / 6` | **`12.7s`** | `11.0s – 15.2s` |
-| `tests/ui/pim/delete-employee.spec.ts` | `TC - HK 007` | 5 | `5 / 5` | **`7.7s`** | `6.8s – 9.5s` |
-| `tests/e2e/employee-lifecycle.spec.ts` | `Scope Test` *(6-Step E2E)* | 1 | `1 / 1` | **`79.2s`** | `79.2s` |
+### Per-Suite Breakdown (`55 Automated Tests + 1 Auth Setup = 56 Entries` — `357.70s` `[Measured]` 2-Worker Wall-Clock)
+
+| Spec File | Legacy Module | Entries | 1st-Try Pass | Suite Sum `[Measured]` | Avg / Entry | Range |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| `tests/auth.setup.ts` *(Precondition)* | Global `storageState` | 1 | `1 / 1` | `66.4s` | `66.4s` | `66.4s` *(once)* |
+| `tests/ui/auth/open-website.spec.ts` | `TC - OW 001` | 2 | `2 / 2` | `4.7s` | **`2.3s`** | `0.4s – 4.2s` |
+| `tests/ui/auth/login.spec.ts` | `TC - LW 002` | 7 | `7 / 7` | `66.1s` | **`9.4s`** | `3.2s – 37.4s` |
+| `tests/ui/auth/forgot-password.spec.ts` | `TC - LP 003` | 2 | `2 / 2` | `68.6s` | `34.3s` | `8.5s – 60.1s` |
+| `tests/api/pim-employees.spec.ts` | `API - PIM 001` *(Zod)* | 2 | `2 / 2` | `7.8s` | **`3.9s`** | `3.8s – 4.0s` |
+| `tests/ui/pim/add-employee.spec.ts` | `TC - TK 004` | 11 | `11 / 11` | `143.3s` | **`13.0s`** | `4.5s – 50.5s` |
+| `tests/ui/pim/search-employee.spec.ts` | `TC - CK 005` | 19 | `19 / 19` | `148.4s` | **`7.8s`** | `5.0s – 11.8s` |
+| `tests/ui/pim/edit-employee.spec.ts` | `TC - EK 006` | 6 | `6 / 6` | `76.3s` | **`12.7s`** | `11.0s – 15.2s` |
+| `tests/ui/pim/delete-employee.spec.ts` | `TC - HK 007` | 5 | `5 / 5` | `38.7s` | **`7.7s`** | `6.8s – 9.5s` |
+| `tests/e2e/employee-lifecycle.spec.ts` | `Scope Test` *(6-Step E2E)* | 1 | `1 / 1` | `79.2s` | **`79.2s`** | `79.2s` |
+| **TOTAL (`55` Tests + `1` Setup)** | **58 Legacy Scenarios + 2 API** | **56** | **`56 / 56`** | **`699.6s`** *(`633.2s` excl. setup)* | **`11.51s`** *(excl. setup)* | **`357.70s` Wall-Clock (`2w`)** |
 
 ---
 
@@ -120,15 +127,16 @@ All legacy Indonesian test titles (including original naming typos such as `kara
 | `Scope Test` | E2E Smoke Suite | 6 | `tests/e2e/employee-lifecycle.spec.ts` | Unified into a structured 6-step `test.step` end-to-end journey from fresh login through verified deletion. |
 | `API - PIM 001` | *PIM REST Contract* | *+2* | `tests/api/pim-employees.spec.ts` | Validates HTTP status codes & **Zod** schemas for create, list, and delete endpoints. |
 
-### Test Count Reconciliation: Why 58 Legacy `.tc` Files = 56 Playwright Tests
+### Test Count Reconciliation: Why 58 Legacy `.tc` Files = 55 Automated Tests + 1 Setup (`56` Entries)
 
-| Category | Legacy Katalon (`.tc` Files) | Playwright (`test()` Blocks) | Architectural Rationale |
+| Category | Legacy Katalon (`.tc` Files) | Playwright Entries | Architectural Rationale |
 | :--- | :---: | :---: | :--- |
-| **Modular UI Suites (`OW`, `LW`, `LP`, `TK`, `CK`, `EK`, `HK`)** | `52` | **`52`** | Strict **1-to-1 migration** with dynamic data isolation and real DOM assertions. |
-| **End-to-End Smoke Flow (`Scope Test`)** | `6` *(chained TCs)* | **`1`** *(with 6 `test.step`s)* | Refactored 6 order-dependent TCs into **1 atomic E2E journey** (`employee-lifecycle.spec.ts`), eliminating anti-pattern state coupling and 5 redundant browser logins. |
-| **Internal REST API & Zod Contract Suite** | `0` | **`+2`** *(New)* | Added `pim-employees.spec.ts` to validate HTTP status codes & Zod schemas directly. |
-| **Global Auth Session Setup (`storageState`)** | `0` | **`+1`** *(New)* | Added `auth.setup.ts` to authenticate once and share session state across workers. |
-| **TOTAL** | **58 Legacy TCs** | **56 Automated Tests** | **100% legacy scenario coverage + API contract & session layers** |
+| **Modular UI Suites (`OW`, `LW`, `LP`, `TK`, `CK`, `EK`, `HK`)** | `52` | **`52` tests** | **1-to-1 migration** with dynamic data isolation and real DOM assertions. |
+| **End-to-End Smoke Flow (`Scope Test`)** | `6` *(chained TCs)* | **`1` test** *(with 6 `test.step`s)* | Consolidated 6 order-dependent TCs into **1 atomic E2E journey** (`employee-lifecycle.spec.ts`), removing state coupling and 5 redundant browser logins. |
+| **Internal REST API CRUD & Zod Schema Tests** | `0` | **`+2` tests** *(New)* | Added `pim-employees.spec.ts` (`API 001` CRUD + Zod schema check; `API 002` fixture seeder check). |
+| **Subtotal: Automated Functional & API Tests** | **`58` Legacy TCs** | **`55` Automated Tests** | **100% legacy scenario coverage (`53` UI/E2E) + `2` API tests** |
+| **Global Auth Session Precondition (`storageState`)** | `0` | **`+1` setup** *(New)* | `auth.setup.ts` authenticates once and persists session state (counted by Playwright CLI in total entries). |
+| **PLAYWRIGHT RUNNER TOTAL** | **`58` Legacy TCs** | **`56` Entries (`55` + `1`)** | Reported by `npx playwright test` as `56 passed` |
 
 ---
 

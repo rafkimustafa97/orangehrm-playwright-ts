@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="Scope Test" time="386.291" tests="6" failures="0" errors="0">
+   <testsuite name="Scope Test" tests="6" failures="0" errors="0" time="386.291" skipped="0" timestamp="10-12-2024T02:46:33" hostname="<sanitized-host>" id="Test Suites/Scope Test">
+      <properties>
+         <property name="deviceName" value=""/>
+         <property name="devicePlatform"/>
+         <property name="logFolder" value="C:\\Users\\<user>\\git\\automationTesting\\Reports\\20241210_024452\\Scope Test\\20241210_024505"/>
+         <property name="logFiles" value="C:\\Users\\<user>\\git\\automationTesting\\Reports\\20241210_024452\\Scope Test\\20241210_024505\\execution0.log"/>
+         <property name="attachments" value=""/>
+         <property name="hostName" value="<sanitized-host>"/>
+         <property name="os" value="Windows 11 64bit"/>
+         <property name="katalonVersion" value="10.0.1.223"/>
+         <property name="browser" value="Chrome 131.0.0.0"/>
+         <property name="hostAddress" value="<sanitized-ip>"/>
+         <property name="sessionId" value="<sanitized-session>"/>
+         <property name="seleniumVersion" value="4.22.0"/>
+         <property name="proxyInformation" value="ProxyInformation { proxyOption=NO_PROXY, proxyServerType=HTTP, username=, password=********, proxyServerAddress=, proxyServerPort=0, executionList=&quot;&quot;, isApplyToDesiredCapabilities=true }"/>
+         <property name="platform" value="Windows 11"/>
+      </properties>
+            <testcase name="Test Cases/Scope Test/TC 001 Login berhasil" time="179.465" classname="Test Cases/Scope Test/TC 001 Login berhasil" status="PASSED"/>
+      <testcase name="Test Cases/Scope Test/TC 001 Membuka fitur PIM" time="42.181" classname="Test Cases/Scope Test/TC 001 Membuka fitur PIM" status="PASSED"/>
+      <testcase name="Test Cases/Scope Test/TC 002 Buat data karyawan" time="48.562" classname="Test Cases/Scope Test/TC 002 Buat data karyawan" status="PASSED"/>
+      <testcase name="Test Cases/Scope Test/TC 004 Mengubah Employee id karyawan" time="44.663" classname="Test Cases/Scope Test/TC 004 Mengubah Employee id karyawan" status="PASSED"/>
+      <testcase name="Test Cases/Scope Test/TC 004 Tekan tombol Yes untuk hapus data" time="36.717" classname="Test Cases/Scope Test/TC 004 Tekan tombol Yes untuk hapus data" status="PASSED"/>
+      <testcase name="Test Cases/Scope Test/TC 005 Validasi data yang dihapus" time="30.475" classname="Test Cases/Scope Test/TC 005 Validasi data yang dihapus" status="PASSED"/>
+   </testsuite>
+</testsuites>
