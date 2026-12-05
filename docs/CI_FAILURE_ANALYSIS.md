@@ -1,0 +1,25 @@
+# CI Failure Analysis
+Catatan analisis kegagalan run terjadwal. Baris mentah di
+docs/CI_RELIABILITY_LOG.md tidak diubah.
+
+## Run #12 (2026-12-05, schedule)
+- Test: tests/ui/auth/forgot-password.spec.ts, TC 001 (@smoke),
+  gagal di baris 21 (assertion heading
+  "Reset Password link sent successfully"), pada percobaan pertama
+  dan retry #1 (timeout 20000 ms).
+- Bukti: error-context.md dan screenshot dari artefak run #12 -
+  halaman saat gagal menampilkan heading "Reset password link was
+  not sent" dengan teks "Your reset password link was not sent due
+  to an error. Please contact your administrator to reset your
+  password." (OrangeHRM OS 5.9.1).
+- Interpretasi sementara: server demo membalas dengan status error
+  aplikasi pada fitur pengiriman reset password. Penyebab di sisi
+  server (mis. pengiriman email, pembatasan) TIDAK diketahui.
+- Pembanding: test yang sama lulus di run #10 (cloud) dan di dua run
+  lokal; 55 test lain di run #12 lulus.
+- Klasifikasi di log: "Test Failure" (sesuai aturan
+  scripts/record-ci-metrics.js; pesan error tidak cocok dengan
+  NETWORK_OUTAGE_PATTERN). Substansinya: dugaan masalah sisi SUT.
+- Status: sementara; satu sampel. Evaluasi ulang setelah 3-5 run
+  terjadwal berikutnya.
+- Tindakan pada test: belum ada (menunggu data).
