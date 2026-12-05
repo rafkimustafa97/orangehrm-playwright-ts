@@ -6,8 +6,9 @@ on:
   pull_request:
     branches: [main, master]
   schedule:
-    # Daily full regression at 22:25 UTC (05:25 WIB) — avoids :00 runner queues & OrangeHRM hourly resets
-    - cron: '25 22 * * *'
+    # Daily full regression at 05:25 WIB (Asia/Jakarta) — avoids :00 runner queues & OrangeHRM hourly resets
+    - cron: '25 5 * * *'
+      timezone: 'Asia/Jakarta'
   workflow_dispatch:
     inputs:
       suite:
