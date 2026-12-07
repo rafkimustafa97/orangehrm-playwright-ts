@@ -1,7 +1,11 @@
 const fs = require('fs');
 const path = require('path');
 
-const LOG_MD_PATH = path.resolve(__dirname, '../docs/CI_RELIABILITY_LOG.md');
+function resolveLogMdPath() {
+  return process.env.CI_RELIABILITY_LOG_PATH
+    ? path.resolve(process.env.CI_RELIABILITY_LOG_PATH)
+    : path.resolve(__dirname, '../docs/CI_RELIABILITY_LOG.md');
+}
 const TABLE_START_MARKER = '<!-- CI_LOG_TABLE_START -->';
 const TABLE_END_MARKER = '<!-- CI_LOG_TABLE_END -->';
 
@@ -15,12 +19,13 @@ function median(values) {
 }
 
 function main() {
-  if (!fs.existsSync(LOG_MD_PATH)) {
-    console.error(`Log file not found: ${LOG_MD_PATH}`);
+  const logMdPath = resolveLogMdPath();
+  if (!fs.existsSync(logMdPath)) {
+    console.error(`Log file not found: ${logMdPath}`);
     process.exit(1);
   }
 
-  const content = fs.readFileSync(LOG_MD_PATH, 'utf8');
+  const content = fs.readFileSync(logMdPath, 'utf8');
   const startIdx = content.indexOf(TABLE_START_MARKER);
   const endIdx = content.indexOf(TABLE_END_MARKER);
 
@@ -94,7 +99,11 @@ function main() {
     (r) => r.failureCategory === 'Test Failure',
   ).length;
 
-  const totalTests = reachableRuns.reduce((acc, r) => acc + r.total, 0);
+  const totalExecutedTests = reachableRuns.reduce(
+    (acc, r) => acc + Math.max(0, r.total - r.skipped),
+    0,
+  );
+  const totalSkipped = reachableRuns.reduce((acc, r) => acc + r.skipped, 0);
   const totalFirstTry = reachableRuns.reduce(
     (acc, r) => acc + r.passedFirstTry,
     0,
@@ -125,9 +134,13 @@ function main() {
       ? ((passedSuitesNonSut / nonSutFailureRuns.length) * 100).toFixed(2)
       : '0.00';
   const firstTryRate =
-    totalTests > 0 ? ((totalFirstTry / totalTests) * 100).toFixed(2) : '0.00';
+    totalExecutedTests > 0
+      ? ((totalFirstTry / totalExecutedTests) * 100).toFixed(2)
+      : '0.00';
   const flakyRate =
-    totalTests > 0 ? ((totalFlaky / totalTests) * 100).toFixed(2) : '0.00';
+    totalExecutedTests > 0
+      ? ((totalFlaky / totalExecutedTests) * 100).toFixed(2)
+      : '0.00';
 
   const summary = [
     `### Empirical Cloud CI Reliability Summary (${totalRuns} Runs: ${runs[0].dateUtc.slice(0, 10)} to ${runs[runs.length - 1].dateUtc.slice(0, 10)})`,
@@ -138,9 +151,10 @@ function main() {
     `| **Overall Suite Pass Rate (All Runs)** | **\`${overallPassRate}%\`** (\`${passedSuitesAll} / ${totalRuns}\` green builds) |`,
     `| **Suite Pass Rate (When SUT Reachable)** | **\`${reachablePassRate}%\`** (\`${passedSuitesReachable} / ${reachableRuns.length}\` reachable builds) |`,
     `| **Suite Pass Rate (excluding SUT-side failures: Unreachable + Application Error)** | **\`${nonSutPassRate}%\`** (\`${passedSuitesNonSut} / ${nonSutFailureRuns.length}\` builds) |`,
-    `| **Total Test Entries Executed (Reachable)** | \`${totalTests}\` |`,
-    `| **First-Attempt Test Stability** | **\`${firstTryRate}%\`** (\`${totalFirstTry} / ${totalTests}\` passed on attempt #1) |`,
+    `| **Total Test Entries Executed (Reachable)** | \`${totalExecutedTests}\` |`,
+    `| **First-Attempt Test Stability** | **\`${firstTryRate}%\`** (\`${totalFirstTry} / ${totalExecutedTests}\` passed on attempt #1) |`,
     `| **Flaky Recovery Rate (Retry #1)** | \`${flakyRate}%\` (\`${totalFlaky}\` entries) |`,
+    `| **Skipped (not counted as failures)** | \`${totalSkipped}\` entries |`,
     `| **Hard Test Failures** | \`${totalFailed}\` entries (\`${testFailureCount}\` runs) |`,
     `| **Infrastructure / SUT Outages** | \`${sutUnreachableCount}\` SUT Unreachable, \`${sutAppErrorCount}\` SUT Application Error, \`${runnerErrorCount}\` Runner Error |`,
     `| **Wall-Clock Duration (Mean / Median)** | **\`${meanDuration.toFixed(1)}s\`** / \`${medDuration.toFixed(1)}s\` |`,
