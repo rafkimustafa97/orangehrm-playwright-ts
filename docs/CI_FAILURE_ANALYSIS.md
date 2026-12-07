@@ -23,3 +23,20 @@ docs/CI_RELIABILITY_LOG.md tidak diubah.
 - Status: sementara; satu sampel. Evaluasi ulang setelah 3-5 run
   terjadwal berikutnya.
 - Tindakan pada test: belum ada (menunggu data).
+
+## Run #13 (2026-12-06 03:22 UTC, schedule)
+- Tanggal log: `2026-12-06 03:22` UTC (`Total: 56`, `Passed (1st Try): 55`,
+  `Failed: 1`, `Duration: 171.7s`, `Status: FAIL`, `Failure Category: Test Failure`).
+- Kegagalan terjadi pada test yang sama (`tests/ui/auth/forgot-password.spec.ts`,
+  `TC 001` `@smoke`).
+- Bukti `error-context.md` identik dengan Run #12: halaman `/auth/sendPasswordReset`
+  menampilkan heading `"Reset password link was not sent"`; penyebab di sisi server
+  tidak diketahui.
+
+## Perubahan metodologi
+- Mulai dari run **BERIKUTNYA** (setelah commit ini), apabila `TC 001` gagal karena
+  halaman mengembalikan heading `"Reset password link was not sent"`, test tetap
+  berstatus **FAIL** dengan penanda eksplisit `SUT_APPLICATION_ERROR` dan dicatat
+  pada kolom `Failure Category` sebagai `"SUT Application Error"` (penyebab di sisi
+  server tidak diketahui).
+- Baris historis Run #12 dan Run #13 di `docs/CI_RELIABILITY_LOG.md` **TIDAK** diubah.
