@@ -40,3 +40,23 @@ docs/CI_RELIABILITY_LOG.md tidak diubah.
   pada kolom `Failure Category` sebagai `"SUT Application Error"` (penyebab di sisi
   server tidak diketahui).
 - Baris historis Run #12 dan Run #13 di `docs/CI_RELIABILITY_LOG.md` **TIDAK** diubah.
+
+## Keputusan (2026-12-07)
+- `TC 001` (legacy `TC - LP 003 / TC 001` di `tests/ui/auth/forgot-password.spec.ts`)
+  dipindah dari `@smoke` ke `@external` dan dilewati (`skip`) bila halaman
+  menampilkan `"Reset password link was not sent"` atau URL memuat
+  `sendPasswordResetFailure`; test **TIDAK** dihapus.
+- Bukti: Run #12, Run #13, dan uji manual di browser pemilik repo (URL
+  `https://opensource-demo.orangehrmlive.com/web/index.php/auth/sendPasswordResetFailure`,
+  halaman yang sama).
+- Penyebab di sisi server tidak diketahui.
+- Catatan: regex baris 20 (`/\/auth\/sendPasswordReset/`) cocok juga dengan URL
+  `.../sendPasswordResetFailure` sehingga tidak membedakan sukses dan gagal;
+  perubahan regex ditunda sampai URL sukses terverifikasi (URL sukses belum
+  diketahui).
+- Hasil run ke depan akan tampil `"1 skipped"` (bukan kegagalan) selama sistem
+  demo tidak mendukung fitur ini; baris #12 dan #13 di `docs/CI_RELIABILITY_LOG.md`
+  tidak diubah.
+- `scripts/summarize-burn-in.js` diperbaiki agar test yang dilewati (`skipped`)
+  tidak dihitung sebagai kegagalan percobaan pertama; data run #12 dan #13 tidak
+  terpengaruh karena keduanya mencatat `Skipped = 0`.
