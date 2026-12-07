@@ -1,13 +1,18 @@
 const fs = require('fs');
 const path = require('path');
 
-const SUMMARY_JSON_PATH = path.resolve(__dirname, '../reports/summary.json');
+function resolveSummaryJsonPath() {
+  return process.env.CI_SUMMARY_JSON_PATH
+    ? path.resolve(process.env.CI_SUMMARY_JSON_PATH)
+    : path.resolve(__dirname, '../reports/summary.json');
+}
 const LOG_MD_PATH = path.resolve(__dirname, '../docs/CI_RELIABILITY_LOG.md');
 const TABLE_START_MARKER = '<!-- CI_LOG_TABLE_START -->';
 const TABLE_END_MARKER = '<!-- CI_LOG_TABLE_END -->';
 
 const NETWORK_OUTAGE_PATTERN =
   /ERR_NAME_NOT_RESOLVED|ERR_CONNECTION_REFUSED|ERR_CONNECTION_TIMED_OUT|ERR_CONNECTION_RESET|ERR_INTERNET_DISCONNECTED|502 Bad Gateway|503 Service Unavailable|504 Gateway/i;
+const SUT_APPLICATION_ERROR_PATTERN = /SUT_APPLICATION_ERROR/;
 
 function formatUtcTimestamp(isoStr) {
   const date = isoStr ? new Date(isoStr) : new Date();
@@ -40,6 +45,7 @@ function collectFailedMessages(suites, acc = []) {
 }
 
 function buildMetricsRecord() {
+  const summaryJsonPath = resolveSummaryJsonPath();
   const sutUnreachable = process.env.SUT_REACHABLE === 'false';
 
   if (sutUnreachable) {
@@ -56,7 +62,7 @@ function buildMetricsRecord() {
     };
   }
 
-  if (!fs.existsSync(SUMMARY_JSON_PATH)) {
+  if (!fs.existsSync(summaryJsonPath)) {
     return {
       dateUtc: formatUtcTimestamp(),
       total: 0,
@@ -71,7 +77,7 @@ function buildMetricsRecord() {
     };
   }
 
-  const raw = JSON.parse(fs.readFileSync(SUMMARY_JSON_PATH, 'utf8'));
+  const raw = JSON.parse(fs.readFileSync(summaryJsonPath, 'utf8'));
   const stats = raw.stats || {};
 
   const expected = Number(stats.expected || 0);
@@ -114,6 +120,21 @@ function buildMetricsRecord() {
   const allNetworkOutage =
     failedMessages.length > 0 &&
     failedMessages.every((m) => NETWORK_OUTAGE_PATTERN.test(m));
+  const sutApplicationError =
+    !allNetworkOutage &&
+    failedMessages.length > 0 &&
+    failedMessages.every(
+      (m) =>
+        NETWORK_OUTAGE_PATTERN.test(m) || SUT_APPLICATION_ERROR_PATTERN.test(m),
+    ) &&
+    failedMessages.some((m) => SUT_APPLICATION_ERROR_PATTERN.test(m));
+
+  let failureCategory = 'Test Failure';
+  if (allNetworkOutage) {
+    failureCategory = 'SUT Unreachable';
+  } else if (sutApplicationError) {
+    failureCategory = 'SUT Application Error';
+  }
 
   return {
     dateUtc,
@@ -124,7 +145,7 @@ function buildMetricsRecord() {
     skipped,
     durationSec,
     status: 'FAIL',
-    failureCategory: allNetworkOutage ? 'SUT Unreachable' : 'Test Failure',
+    failureCategory,
   };
 }
 
@@ -133,7 +154,7 @@ function main() {
   const record = buildMetricsRecord();
 
   if (record.missingSummary && !appendLog && !process.env.GITHUB_STEP_SUMMARY) {
-    console.error(`[ci-metrics] Summary file not found at ${SUMMARY_JSON_PATH}`);
+    console.error(`[ci-metrics] Summary file not found at ${resolveSummaryJsonPath()}`);
     process.exit(0);
   }
 
@@ -202,4 +223,11 @@ function main() {
   }
 }
 
-main();
+if (require.main === module) {
+  main();
+}
+
+module.exports = {
+  buildMetricsRecord,
+  collectFailedMessages,
+};

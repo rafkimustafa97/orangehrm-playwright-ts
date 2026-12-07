@@ -76,6 +76,17 @@ function main() {
     (r) => r.status === 'PASS',
   ).length;
   const sutUnreachableCount = totalRuns - reachableRuns.length;
+  const sutAppErrorCount = runs.filter(
+    (r) => r.failureCategory === 'SUT Application Error',
+  ).length;
+  const nonSutFailureRuns = runs.filter(
+    (r) =>
+      r.failureCategory !== 'SUT Unreachable' &&
+      r.failureCategory !== 'SUT Application Error',
+  );
+  const passedSuitesNonSut = nonSutFailureRuns.filter(
+    (r) => r.status === 'PASS',
+  ).length;
   const runnerErrorCount = runs.filter((r) =>
     r.failureCategory.startsWith('Runner Error'),
   ).length;
@@ -109,6 +120,10 @@ function main() {
     reachableRuns.length > 0
       ? ((passedSuitesReachable / reachableRuns.length) * 100).toFixed(2)
       : '0.00';
+  const nonSutPassRate =
+    nonSutFailureRuns.length > 0
+      ? ((passedSuitesNonSut / nonSutFailureRuns.length) * 100).toFixed(2)
+      : '0.00';
   const firstTryRate =
     totalTests > 0 ? ((totalFirstTry / totalTests) * 100).toFixed(2) : '0.00';
   const flakyRate =
@@ -122,11 +137,12 @@ function main() {
     `| **Total Scheduled / Dispatched CI Runs** | \`${totalRuns}\` (\`ubuntu-latest\`) |`,
     `| **Overall Suite Pass Rate (All Runs)** | **\`${overallPassRate}%\`** (\`${passedSuitesAll} / ${totalRuns}\` green builds) |`,
     `| **Suite Pass Rate (When SUT Reachable)** | **\`${reachablePassRate}%\`** (\`${passedSuitesReachable} / ${reachableRuns.length}\` reachable builds) |`,
+    `| **Suite Pass Rate (excluding SUT-side failures: Unreachable + Application Error)** | **\`${nonSutPassRate}%\`** (\`${passedSuitesNonSut} / ${nonSutFailureRuns.length}\` builds) |`,
     `| **Total Test Entries Executed (Reachable)** | \`${totalTests}\` |`,
     `| **First-Attempt Test Stability** | **\`${firstTryRate}%\`** (\`${totalFirstTry} / ${totalTests}\` passed on attempt #1) |`,
     `| **Flaky Recovery Rate (Retry #1)** | \`${flakyRate}%\` (\`${totalFlaky}\` entries) |`,
     `| **Hard Test Failures** | \`${totalFailed}\` entries (\`${testFailureCount}\` runs) |`,
-    `| **Infrastructure / SUT Outages** | \`${sutUnreachableCount}\` SUT Unreachable, \`${runnerErrorCount}\` Runner Error |`,
+    `| **Infrastructure / SUT Outages** | \`${sutUnreachableCount}\` SUT Unreachable, \`${sutAppErrorCount}\` SUT Application Error, \`${runnerErrorCount}\` Runner Error |`,
     `| **Wall-Clock Duration (Mean / Median)** | **\`${meanDuration.toFixed(1)}s\`** / \`${medDuration.toFixed(1)}s\` |`,
     `| **Wall-Clock Duration (Min – Max)** | \`${minDuration.toFixed(1)}s – ${maxDuration.toFixed(1)}s\` |`,
   ].join('\n');

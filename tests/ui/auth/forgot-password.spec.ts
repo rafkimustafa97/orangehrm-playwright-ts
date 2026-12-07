@@ -18,6 +18,20 @@ test.describe('TC - LP 003: Forgot Password Journey', () => {
       await forgotPasswordPage.submitReset('admin_reset_check');
 
       await expect(page).toHaveURL(/\/auth\/sendPasswordReset/);
+      await expect(
+        forgotPasswordPage.resetSuccessCardHeading.or(
+          forgotPasswordPage.resetNotSentHeading,
+        ),
+      ).toBeVisible();
+      if (await forgotPasswordPage.resetNotSentHeading.isVisible()) {
+        test.info().annotations.push({
+          type: 'sut-application-error',
+          description: 'Demo server returned "Reset password link was not sent"',
+        });
+        throw new Error(
+          'SUT_APPLICATION_ERROR: demo server returned "Reset password link was not sent"',
+        );
+      }
       await expect(forgotPasswordPage.resetSuccessCardHeading).toBeVisible();
     },
   );

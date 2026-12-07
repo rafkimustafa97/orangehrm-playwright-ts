@@ -7,6 +7,7 @@ export class ForgotPasswordPage {
   readonly resetPasswordButton: Locator;
   readonly cancelButton: Locator;
   readonly resetSuccessCardHeading: Locator;
+  readonly resetNotSentHeading: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -20,6 +21,9 @@ export class ForgotPasswordPage {
     this.cancelButton = page.getByRole('button', { name: 'Cancel' });
     this.resetSuccessCardHeading = page.getByRole('heading', {
       name: /Reset Password link sent successfully/i,
+    });
+    this.resetNotSentHeading = page.getByRole('heading', {
+      name: /Reset password link was not sent/i,
     });
   }
 
