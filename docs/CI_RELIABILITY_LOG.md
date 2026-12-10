@@ -20,5 +20,6 @@ This ledger is **automatically populated by GitHub Actions** (`scripts/record-ci
 | 2026-12-07 03:40 | #14 | `schedule` | 56 | 55 | 0 | 0 | 1 | 132.9s | **PASS** | None | [Run #14](https://github.com/rafkimustafa97/orangehrm-playwright-ts/actions/runs/47743976722) |
 | 2026-12-08 07:47 | #15 | `schedule` | 56 | 55 | 0 | 0 | 1 | 151.1s | **PASS** | None | [Run #15](https://github.com/rafkimustafa97/orangehrm-playwright-ts/actions/runs/48013616628) |
 | 2026-12-09 06:54 | #16 | `schedule` | 56 | 55 | 0 | 0 | 1 | 152.8s | **PASS** | None | [Run #16](https://github.com/rafkimustafa97/orangehrm-playwright-ts/actions/runs/48247447915) |
+| 2026-12-10 10:34 | #17 | `schedule` | 56 | 55 | 0 | 0 | 1 | 141.7s | **PASS** | None | [Run #17](https://github.com/rafkimustafa97/orangehrm-playwright-ts/actions/runs/48526408948) |
 
 <!-- CI_LOG_TABLE_END -->
